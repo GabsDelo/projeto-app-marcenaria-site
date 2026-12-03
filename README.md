@@ -14,13 +14,13 @@ Depois acesse `http://localhost:5500`.
 
 ## Configurar antes de publicar
 
-Edite `site-config.js` e preencha `email`, `youtubeUrl`, `instagramUrl` e `discordUrl` com os canais oficiais. `appUrl` deve receber a URL publicada da plataforma quando ela existir. Para testar o protótipo local, use temporariamente `http://localhost:5173`; não publique um link `localhost`, pois ele apontaria para o computador de cada visitante. `repositoryUrl` aponta para o código do MarcenariaPRO na branch de desenvolvimento do GitHub, que atualmente pode exigir acesso autorizado.
+Edite `site-config.js` e preencha `email`, `youtubeUrl`, `instagramUrl` e `discordUrl` com os canais oficiais. `appUrl` deve receber a URL publicada da plataforma quando ela existir. Para testar o protótipo local, use temporariamente `http://localhost:5173`; não publique um link `localhost`, pois ele apontaria para o computador de cada visitante. `repositoryUrl` leva ao repositório público desta demonstração; o código-fonte completo da plataforma e do plugin não está publicado.
 
 O nome POAM aparece como provisório e pode ser alterado no título, cabeçalho e rodapé do `index.html` após a decisão da marca.
 
 ## Download
 
-O pacote `downloads/plugin-marcenaria-sketchup-0.4.0.rbz` é a distribuição pública do artefato 0.4.0. Ao gerar uma versão nova do plugin, atualize também o pacote e a versão exibida na página.
+O pacote `plugin-marcenaria-sketchup-0.4.0.rbz` é a distribuição pública do artefato 0.4.0. Ao gerar uma versão nova do plugin, atualize também o pacote e a versão exibida na página.
 
 ## Conteúdo e limites
 
