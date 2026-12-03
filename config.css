@@ -1,0 +1,4 @@
+.is-unconfigured {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
