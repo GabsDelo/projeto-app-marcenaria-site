@@ -1,7 +1,7 @@
 // Preencha os destinos reais antes de publicar o site.
-// Para testar o app localmente, use temporariamente http://localhost:5173 em appUrl.
+// appUrl aponta para a ferramenta web de uso prático, publicada junto a este site na pasta web/.
 window.POAM_SITE_CONFIG = {
-  appUrl: "",
+  appUrl: "web/",
   repositoryUrl: "https://github.com/GabsDelo/projeto-app-marcenaria-site",
   email: "",
   youtubeUrl: "",

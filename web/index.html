@@ -1,0 +1,2455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ferramenta web de marcenaria: catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos no navegador.">
+  <title>POAM · Ferramenta web de marcenaria</title>
+  <style>:root {
+  --verde: #245c43;
+  --verde-escuro: #183d2e;
+  --verde-claro: #e4efe7;
+  --fundo: #f4f6f2;
+  --branco: #ffffff;
+  --linha: #dce3dc;
+  --texto: #202923;
+  --muted: #66736b;
+  --perigo: #a23535;
+  --alerta: #fff7df;
+  --alerta-borda: #f0dfaa;
+  --sombra: 0 1px 2px rgba(16, 40, 28, .06), 0 8px 24px rgba(16, 40, 28, .06);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font: 14px/1.45 Arial, Helvetica, sans-serif;
+}
+
+button, input, select { font: inherit; }
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px;
+  color: #fff;
+  background: linear-gradient(135deg, #183d2e 0%, #245c43 65%, #2f7053 100%);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: #cfe3d6;
+  font-size: 11px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.app-header h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+
+.app-header p { margin: 5px 0 0; color: #d9e7dd; max-width: 720px; }
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: #eaf4ee;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9be3b5;
+  box-shadow: 0 0 0 3px rgba(155, 227, 181, .18);
+}
+
+.status-dot.busy { background: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, .2); }
+.status-dot.error { background: #ff8f8f; box-shadow: 0 0 0 3px rgba(255, 143, 143, .2); }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 20px;
+  overflow-x: auto;
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tabs button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #46534a;
+  padding: 9px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tabs button:hover { background: #f0f4f1; }
+
+.tabs button.active {
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-weight: 700;
+}
+
+.tabs button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #7fb394;
+  outline-offset: 2px;
+}
+
+main {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 22px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.section-head h2 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.01em; }
+
+.section-head p { margin: 0; color: var(--muted); max-width: 760px; }
+
+h3 { margin: 0; font-size: 16px; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.card {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--sombra);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.options-card {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #3f4d44;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check input { width: 16px; height: 16px; accent-color: var(--verde); }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 96px;
+  padding: 14px 16px;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.metric-card strong { color: var(--verde); font-size: 22px; line-height: 1.15; }
+.metric-card small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field span { color: var(--muted); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
+.field.compact { min-width: 160px; }
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--texto);
+  background: var(--branco);
+  border: 1px solid #cbd5cc;
+  border-radius: 7px;
+}
+
+input:focus, select:focus { border-color: #7fb394; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter .15s ease, background .15s ease;
+}
+
+.btn:hover { filter: brightness(.96); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn.primary { background: var(--verde); color: #fff; }
+.btn.secondary { background: var(--branco); color: #33443a; border: 1px solid var(--linha); }
+.btn.danger-ghost { background: transparent; color: var(--perigo); border: 1px solid #eccfcf; }
+
+.table-wrap {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid #edf0ed;
+  border-radius: 9px;
+}
+
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #edf0ed;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8faf8;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+tbody tr:hover { background: #fbfcfb; }
+tbody tr:last-child td { border-bottom: 0; }
+
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.actions-cell { white-space: nowrap; }
+
+.qty-input { width: 64px; padding: 5px 6px; }
+.fita-select { min-width: 150px; padding: 5px 6px; }
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: #edf1ed;
+  color: #506057;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.pill.placa { background: #e4efe7; color: #245c43; }
+.pill.estrutura { background: #f6eee3; color: #7a5a2e; }
+.pill.ok { background: #e4efe7; color: #245c43; }
+.pill.atencao { background: #fff2cf; color: #7a5a00; }
+.pill.erro { background: #fde5e5; color: #a23535; }
+
+.card-head .hint { margin: 4px 0 0; }
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 9px;
+  background: #f4f6f2;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.segmented button:hover { color: var(--texto); }
+.segmented button.active {
+  background: var(--branco);
+  color: var(--verde);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(16, 40, 28, .12);
+}
+.segmented button:focus-visible { outline: 2px solid #7fb394; outline-offset: 1px; }
+
+.tree-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.tree-toolbar[hidden] { display: none; }
+.tree-toolbar .hint { margin: 0; }
+
+.tree-table { min-width: 780px; }
+.tree-table th, .tree-table td { padding: 8px 10px; }
+.tree-table tr.tree-grupo-row { background: #f8faf8; }
+.tree-table tr.tree-grupo-row:hover { background: #f1f6f2; }
+.tree-table tr.tree-grupo-row td { border-bottom-color: #e4eae4; }
+.tree-table tr.tree-grupo-row .tree-name-text { font-weight: 700; }
+.tree-table tr.tree-grupo-row .tree-name { cursor: pointer; }
+.tree-table tr.tree-grupo-row .tree-name:hover .tree-name-text { color: var(--verde); }
+.tree-table tr.tree-item-row:hover td { background: #fbfcfb; }
+
+.tree-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tree-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 1px solid #d7dfd8;
+  border-radius: 6px;
+  background: var(--branco);
+  color: var(--verde);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tree-toggle:hover { background: var(--verde-claro); }
+.tree-toggle:focus-visible { outline: 2px solid #7fb394; outline-offset: 1px; }
+
+.tree-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #b9c7bd;
+}
+
+.tree-empty td {
+  background: var(--branco);
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.tree-group-meta { color: var(--muted); font-size: 11px; }
+
+.pill.grupo { background: #eef1f8; color: #445d86; }
+.pill.contagem { background: #f1f4f1; color: #5a6a5f; }
+
+.lab-price-input { width: 110px; padding: 5px 6px; }
+.diff-up { color: #a23535; }
+.diff-down { color: #245c43; }
+
+.empty {
+  padding: 28px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.hint {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.notice {
+  padding: 10px 12px;
+  margin: 10px 0;
+  border: 1px solid var(--alerta-borda);
+  border-radius: 8px;
+  background: var(--alerta);
+  color: #68551c;
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  display: none;
+  max-width: min(440px, calc(100vw - 36px));
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: var(--verde-escuro);
+  color: #fff;
+  box-shadow: 0 8px 26px rgba(0,0,0,.25);
+}
+
+.toast.show { display: block; }
+
+.badge-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .app-header { padding: 18px; }
+  .app-header h1 { font-size: 23px; }
+  .section-head { display: block; }
+  .section-head .actions { margin-top: 10px; }
+  main { padding: 14px; }
+  .card { padding: 12px; }
+  .tabs { padding: 8px 12px; }
+  .segmented { width: 100%; justify-content: center; }
+  .tree-toolbar { align-items: flex-start; }
+}
+
+@media print {
+  .app-header, .tabs, .actions, .hint, .toast { display: none !important; }
+  body { background: #fff; }
+  .tab-panel { display: none !important; }
+  .tab-panel.active { display: block !important; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .table-wrap { max-height: none; overflow: visible; }
+}
+
+
+.web-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 28px;
+  background: #101a17;
+  color: #dfe9e2;
+  font-size: 12px;
+}
+
+.web-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.web-topbar-brand strong { font-size: 16px; letter-spacing: -.02em; }
+.web-topbar-brand strong span { color: #b6df6a; }
+.web-topbar-brand small {
+  color: #aebcb2;
+  font-size: 11px;
+  font-weight: 400;
+  border-left: 1px solid rgba(255,255,255,.22);
+  padding-left: 10px;
+}
+
+.web-topbar-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.web-topbar-links a { color: #dfe9e2; text-decoration: none; font-weight: 600; }
+.web-topbar-links a:hover { color: #b6df6a; text-decoration: underline; }
+
+.web-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--alerta-borda);
+  border-radius: 10px;
+  background: var(--alerta);
+  color: #5b4b1d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.web-callout strong { color: #3c3212; }
+.web-callout a { color: var(--verde); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .web-topbar { align-items: flex-start; flex-direction: column; padding: 12px 18px; gap: 8px; }
+  .web-topbar-links { gap: 12px; }
+  .web-callout { font-size: 12px; }
+}
+</style>
+</head>
+<body class="web-app">
+  <div class="web-topbar">
+    <a class="web-topbar-brand" href="../" aria-label="POAM — site institucional">
+      <strong>POAM<span>.</span></strong>
+      <small>Ferramenta web · uso prático</small>
+    </a>
+    <nav class="web-topbar-links" aria-label="Navegação do projeto">
+      <a href="../">Site institucional</a>
+      <a href="../#downloads">Baixar plugin SketchUp</a>
+    </nav>
+  </div>
+  <header class="app-header">
+    <div>
+      <span class="eyebrow">Ferramenta web · <span id="versao">v0.5.0 web</span></span>
+      <h1>Ferramentas de marcenaria</h1>
+      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Os dados ficam salvos neste navegador.</p>
+    </div>
+    <div class="header-status" title="Estado da extensão">
+      <span id="status-dot" class="status-dot"></span>
+      <span id="status-text">Pronto</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Seções da extensão">
+    <button role="tab" data-tab="importar" aria-selected="false">Importar</button>
+    <button role="tab" data-tab="catalogo" aria-selected="false">Catálogo</button>
+    <button role="tab" data-tab="pecas" class="active" aria-selected="true">Peças</button>
+    <button role="tab" data-tab="corte" aria-selected="false">Lista de corte</button>
+    <button role="tab" data-tab="materiais" aria-selected="false">Lista de materiais</button>
+    <button role="tab" data-tab="orcamento" aria-selected="false">Orçamento</button>
+    <button role="tab" data-tab="laboratorio" aria-selected="false">Laboratório</button>
+  </nav>
+
+  <main>
+    <div class="web-callout" role="note">
+      <strong>Uso prático no navegador:</strong>
+      <span>catálogo, peças, biblioteca, listas, orçamento e laboratório funcionam localmente e ficam salvos neste navegador. A leitura de modelos <code>.skp</code> e a verificação de seleção continuam na extensão do SketchUp.</span>
+      <a href="../#downloads">Baixar o plugin</a>
+    </div>
+
+    <section class="tab-panel" id="tab-importar" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Importar do modelo</h2>
+          <p>Leia grupos e componentes, inclusive dentro de móveis. Placas viram peças; estruturas são contabilizadas e não entram na lista de corte.</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="btn-open-skp" type="button">Abrir .skp</button>
+          <button class="btn primary" id="btn-scan" type="button">Ler modelo</button>
+        </div>
+      </div>
+
+      <div class="card options-card">
+        <label class="check"><input type="checkbox" id="opt-aninhados" checked> Incluir componentes aninhados</label>
+        <label class="check"><input type="checkbox" id="opt-visiveis" checked> Somente entidades visíveis</label>
+        <label class="field compact"><span>Profundidade máxima</span><input type="number" id="opt-profundidade" min="1" max="8" step="1" value="6"></label>
+        <label class="field compact"><span>Espessura máx. de placa (mm)</span><input type="number" id="opt-espessura" min="1" max="200" step="1" value="50"></label>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card"><span class="metric-label">Modelo</span><strong id="modelo-nome">Nenhum modelo lido</strong><small id="modelo-arquivo">—</small></div>
+        <div class="metric-card"><span class="metric-label">Placas detectadas</span><strong id="modelo-placas">0</strong><small id="modelo-total">0 itens</small></div>
+        <div class="metric-card"><span class="metric-label">Estruturas</span><strong id="modelo-estruturas">0</strong><small>contêineres percorridos</small></div>
+        <div class="metric-card"><span class="metric-label">Grupos</span><strong id="modelo-grupos">0</strong><small>árvore de componentes</small></div>
+        <div class="metric-card"><span class="metric-label">Ignorados</span><strong id="modelo-ignorados">0</strong><small id="modelo-truncado">—</small></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Seleção no SketchUp</h3>
+            <p class="hint">Selecione grupos ou componentes no modelo e confira medidas, material, tag, componentes filhos e alertas. A verificação não altera o modelo.</p>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="btn-scan-selection" type="button">Verificar seleção</button>
+            <button class="btn primary" id="btn-add-selection" type="button">Adicionar selecionados</button>
+          </div>
+        </div>
+        <div class="metrics" id="selecao-metricas"></div>
+        <div class="table-wrap" id="selecao-tabela"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Peças encontradas</h3>
+            <p class="hint" id="modelo-resumo">Leia o modelo para ver os grupos e as peças.</p>
+          </div>
+          <div class="actions">
+            <div class="segmented" id="modelo-visao" role="group" aria-label="Forma de visualização">
+              <button type="button" class="active" data-visao="arvore" aria-pressed="true">Grupos</button>
+              <button type="button" data-visao="lista" aria-pressed="false">Lista</button>
+            </div>
+            <button class="btn primary" id="btn-add-model" type="button">Importar placas para a lista</button>
+          </div>
+        </div>
+        <div class="tree-toolbar" id="modelo-arvore-tools">
+          <span class="hint" id="modelo-arvore-resumo"></span>
+          <div class="actions">
+            <button class="btn secondary" id="btn-expandir-grupos" type="button">Expandir tudo</button>
+            <button class="btn secondary" id="btn-recolher-grupos" type="button">Recolher tudo</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="modelo-tabela"></div>
+      </div>
+      <p class="hint">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente.</p>
+    </section>
+
+    <section class="tab-panel" id="tab-catalogo" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Catálogo de materiais</h2>
+          <p>Chapas usadas na lista de materiais e no orçamento. O preço por m² e a densidade alimentam os cálculos.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="form-catalogo" class="form-grid">
+          <label class="field"><span>Nome</span><input name="nome" required placeholder="MDF Carvalho 18 mm"></label>
+          <label class="field"><span>Tipo</span><select name="tipo"><option>Chapa</option><option>Ferragem</option><option>Material</option></select></label>
+          <label class="field"><span>Espessura (mm)</span><input name="espessura" type="number" min="0" step="0.1" value="18"></label>
+          <label class="field"><span>Preço por m² (R$)</span><input name="preco_m2" type="number" min="0" step="0.01" value="95"></label>
+          <label class="field"><span>Unidade</span><select name="unidade"><option value="m2">m²</option><option value="m">m</option><option value="un">un</option></select></label>
+          <label class="field"><span>Preço unitário (R$)</span><input name="preco_unitario" type="number" min="0" step="0.01" value="0"></label>
+          <label class="field"><span>Densidade (kg/m³)</span><input name="densidade_kg_m3" type="number" min="0" step="1" value="700"></label>
+          <button class="btn primary" type="submit">Adicionar material</button>
+        </form>
+      </div>
+      <div class="card"><div class="table-wrap" id="catalogo-tabela"></div></div>
+    </section>
+
+    <section class="tab-panel active" id="tab-pecas" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Peças para corte</h2>
+          <p>Medidas em milímetros. A espessura é o lado menor da placa; comprimento e largura formam o plano de corte.</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="btn-add-model-2" type="button">Importar do modelo</button>
+          <button class="btn danger-ghost" id="btn-clear-parts" type="button">Limpar peças</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="form-peca" class="form-grid">
+          <label class="field"><span>Nome</span><input name="nome" required placeholder="Lateral esquerda"></label>
+          <label class="field"><span>Material</span><select name="material_id" id="peca-material"></select></label>
+          <label class="field"><span>Comprimento (mm)</span><input name="comprimento" type="number" min="1" step="0.1" required></label>
+          <label class="field"><span>Largura (mm)</span><input name="largura" type="number" min="1" step="0.1" required></label>
+          <label class="field"><span>Espessura (mm)</span><input name="espessura" type="number" min="1" step="0.1" required value="18"></label>
+          <label class="field"><span>Quantidade</span><input name="quantidade" type="number" min="1" step="1" value="1" required></label>
+          <label class="field"><span>Fita de borda</span><select name="fita_modo"><option value="4">4 lados</option><option value="2_comprimento">2 lados (comprimento)</option><option value="2_largura">2 lados (largura)</option><option value="1_comprimento">1 lado (comprimento)</option><option value="1_largura">1 lado (largura)</option><option value="nenhuma">Sem fita</option></select></label>
+          <label class="field"><span>Observação</span><input name="observacao" placeholder="Opcional"></label>
+          <button class="btn primary" type="submit">Adicionar peça</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Biblioteca local de peças prontas</h3>
+            <p class="hint">Cadastre peças recorrentes com medidas, material e fita. Elas ficam salvas nas preferências locais e podem ser adicionadas à lista sem alterar o modelo.</p>
+          </div>
+        </div>
+        <form id="form-biblioteca" class="form-grid">
+          <label class="field"><span>Nome</span><input name="nome" required placeholder="Prateleira 600 × 300"></label>
+          <label class="field"><span>Material</span><select name="material_id" id="biblioteca-material"></select></label>
+          <label class="field"><span>Comprimento (mm)</span><input name="comprimento" type="number" min="1" step="0.1" required></label>
+          <label class="field"><span>Largura (mm)</span><input name="largura" type="number" min="1" step="0.1" required></label>
+          <label class="field"><span>Espessura (mm)</span><input name="espessura" type="number" min="1" step="0.1" required value="18"></label>
+          <label class="field"><span>Quantidade</span><input name="quantidade" type="number" min="1" step="1" value="1" required></label>
+          <label class="field"><span>Fita de borda</span><select name="fita_modo"><option value="4">4 lados</option><option value="2_comprimento">2 lados (comprimento)</option><option value="2_largura">2 lados (largura)</option><option value="1_comprimento">1 lado (comprimento)</option><option value="1_largura">1 lado (largura)</option><option value="nenhuma">Sem fita</option></select></label>
+          <button class="btn primary" type="submit">Salvar na biblioteca</button>
+        </form>
+        <div class="table-wrap" id="biblioteca-tabela"></div>
+      </div>
+
+      <div class="card"><div class="table-wrap" id="pecas-tabela"></div></div>
+    </section>
+
+    <section class="tab-panel" id="tab-corte" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Lista de corte</h2>
+          <p>Peças iguais são agrupadas. A lista não faz otimização de chapa; use-a como base para o plano de corte.</p>
+        </div>
+        <button class="btn primary" id="btn-export-corte" type="button">Exportar CSV</button>
+      </div>
+      <div class="metrics" id="corte-metricas"></div>
+      <div class="card"><div class="table-wrap" id="corte-tabela"></div></div>
+      <p class="hint">Fita calculada pelo perímetro dos lados selecionados em cada peça. Peso estimado pela densidade do material.</p>
+    </section>
+
+    <section class="tab-panel" id="tab-materiais" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Lista de materiais</h2>
+          <p>Quantidades e custos por material, com perda, fita, ferragens, mão de obra e margem. Os preços vêm do catálogo.</p>
+        </div>
+        <button class="btn primary" id="btn-export-materiais" type="button">Exportar CSV</button>
+      </div>
+      <div class="metrics" id="materiais-metricas"></div>
+      <div class="card"><div class="table-wrap" id="materiais-tabela"></div></div>
+      <div class="card">
+        <div class="card-head"><h3>Resumo de custos</h3></div>
+        <div class="table-wrap" id="materiais-custos"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Parâmetros de custo</h3>
+            <p class="hint">A lista de materiais aplica estes parâmetros sobre os preços cadastrados no catálogo.</p>
+          </div>
+        </div>
+        <form id="form-regras" class="form-grid">
+          <label class="field"><span>Preço base (R$/m²) sem catálogo</span><input name="preco_m2" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Fita de borda (R$/m)</span><input name="fita_m" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Ferragens (R$)</span><input name="ferragens_valor" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Perda de chapa (%)</span><input name="perda_pct" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field"><span>Mão de obra (%)</span><input name="mao_de_obra_pct" type="number" min="0" max="1000" step="0.1"></label>
+          <label class="field"><span>Margem (%)</span><input name="margem_pct" type="number" min="0" max="1000" step="0.1"></label>
+          <button class="btn primary" type="submit">Salvar parâmetros</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Dados locais</h3></div>
+        <div class="actions">
+          <button class="btn secondary" id="btn-export-json" type="button">Exportar dados (.json)</button>
+          <button class="btn secondary" id="btn-import-json" type="button">Importar dados (.json)</button>
+          <button class="btn danger-ghost" id="btn-reset" type="button">Restaurar padrões</button>
+        </div>
+        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-orcamento" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Orçamento estimado</h2>
+          <p>Derivado da lista de materiais: material, perda, fita, ferragens, mão de obra e margem. Valores locais, sem impostos.</p>
+        </div>
+        <button class="btn primary" id="btn-export-orcamento" type="button">Exportar CSV</button>
+      </div>
+      <div class="metrics" id="orcamento-metricas"></div>
+      <div class="card"><div class="table-wrap" id="orcamento-tabela"></div></div>
+      <p class="hint">Estimativa para conferência. Não substitui cotação de fornecedores nem validação técnica do projeto.</p>
+    </section>
+
+    <section class="tab-panel" id="tab-laboratorio" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Laboratório de custos</h2>
+          <p>Simule preços de materiais e parâmetros sem alterar o orçamento salvo. O cálculo usa as peças e o catálogo locais.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-lab-calcular" type="button">Calcular cenário</button>
+          <button class="btn secondary" id="btn-lab-aplicar" type="button">Aplicar ao catálogo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Cenário</h3>
+          <button class="btn secondary" id="btn-lab-restaurar" type="button">Restaurar valores atuais</button>
+        </div>
+        <form id="form-lab" class="form-grid">
+          <label class="field"><span>Preço base (R$/m²) sem catálogo</span><input name="preco_m2" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Fita de borda (R$/m)</span><input name="fita_m" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Ferragens (R$)</span><input name="ferragens_valor" type="number" min="0" step="0.01"></label>
+          <label class="field"><span>Perda de chapa (%)</span><input name="perda_pct" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field"><span>Mão de obra (%)</span><input name="mao_de_obra_pct" type="number" min="0" max="1000" step="0.1"></label>
+          <label class="field"><span>Margem (%)</span><input name="margem_pct" type="number" min="0" max="1000" step="0.1"></label>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Preços dos materiais no cenário</h3></div>
+        <div class="table-wrap" id="lab-materiais"></div>
+      </div>
+
+      <div class="metrics" id="lab-metricas"></div>
+      <div class="card"><div class="table-wrap" id="lab-resultado"></div></div>
+      <p class="hint">O laboratório é uma simulação. Use "Aplicar ao catálogo" para transformar o cenário nos novos preços e parâmetros salvos.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'poam-ferramenta-web-v1';
+  var CATALOGO_PADRAO = [
+    { id: 'mdf-18', nome: 'MDF 18 mm', tipo: 'Chapa', espessura: 18, preco_m2: 95, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 },
+    { id: 'mdf-15', nome: 'MDF 15 mm', tipo: 'Chapa', espessura: 15, preco_m2: 82, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 }
+  ];
+  var REGRAS_PADRAO = { preco_m2: 95, fita_m: 3.5, ferragens_valor: 0, perda_pct: 10, mao_de_obra_pct: 25, margem_pct: 20 };
+  var estadoAtual = null;
+
+  function padrao() {
+    return {
+      schema_version: 2,
+      catalogo: CATALOGO_PADRAO.map(function (item) { return Object.assign({}, item); }),
+      pecas: [],
+      biblioteca: [],
+      regras: Object.assign({}, REGRAS_PADRAO)
+    };
+  }
+
+  function normalizar(dados) {
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return null;
+    return {
+      schema_version: 2,
+      catalogo: Array.isArray(dados.catalogo) ? dados.catalogo : padrao().catalogo,
+      pecas: Array.isArray(dados.pecas) ? dados.pecas : [],
+      biblioteca: Array.isArray(dados.biblioteca) ? dados.biblioteca : [],
+      regras: dados.regras && typeof dados.regras === 'object'
+        ? Object.assign({}, REGRAS_PADRAO, dados.regras)
+        : Object.assign({}, REGRAS_PADRAO)
+    };
+  }
+
+  function salvar(dados) {
+    var normalizado = normalizar(dados) || padrao();
+    estadoAtual = normalizado;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizado));
+    } catch (erro) {
+      // Sem localStorage (modo privado restrito): os dados seguem na memória da página.
+    }
+    return normalizado;
+  }
+
+  function carregar() {
+    if (estadoAtual) return normalizar(estadoAtual);
+    var dados = null;
+    try {
+      var bruto = window.localStorage.getItem(STORAGE_KEY);
+      if (bruto) dados = normalizar(JSON.parse(bruto));
+    } catch (erro) {
+      dados = null;
+    }
+    if (!dados) dados = padrao();
+    return salvar(dados);
+  }
+
+  function calcular(dados, catalogo, regras) {
+    return window.MarcenariaCalc.calcular(
+      dados.pecas || [],
+      catalogo || dados.catalogo || [],
+      regras || dados.regras || {}
+    );
+  }
+
+  function enviar(dados, mensagem) {
+    var normalizado = normalizar(dados) || padrao();
+    var calculado = calcular(normalizado);
+    var payload = Object.assign({}, normalizado, {
+      derivados: calculado,
+      versao: '0.5.0 web'
+    });
+    if (mensagem) payload.mensagem = mensagem;
+    window.Marcenaria.receive(payload);
+  }
+
+  function agendar(dados, mensagem) {
+    window.setTimeout(function () { enviar(dados, mensagem); }, 0);
+  }
+
+  function importarArquivo() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var arquivo = input.files && input.files[0];
+      if (!arquivo) {
+        if (input.parentNode) input.parentNode.removeChild(input);
+        return;
+      }
+      var leitor = new FileReader();
+      leitor.onload = function () {
+        try {
+          var bruto = JSON.parse(String(leitor.result || ''));
+          var reconhecido = bruto && typeof bruto === 'object' && !Array.isArray(bruto) && (
+            Array.isArray(bruto.catalogo) ||
+            Array.isArray(bruto.pecas) ||
+            Array.isArray(bruto.biblioteca) ||
+            (bruto.regras && typeof bruto.regras === 'object')
+          );
+          var dados = reconhecido ? normalizar(bruto) : null;
+          if (!dados) throw new Error('Formato inválido');
+          salvar(dados);
+          enviar(dados, 'Dados importados e salvos neste navegador.');
+        } catch (erro) {
+          window.Marcenaria.notify('Arquivo JSON inválido. Use um backup exportado pela ferramenta.');
+        }
+        if (input.parentNode) input.parentNode.removeChild(input);
+      };
+      leitor.onerror = function () {
+        window.Marcenaria.notify('Não foi possível ler o arquivo selecionado.');
+        if (input.parentNode) input.parentNode.removeChild(input);
+      };
+      leitor.readAsText(arquivo);
+    });
+    document.body.appendChild(input);
+    input.click();
+  }
+
+  window.sketchup = {
+    ready: function () {
+      var dados = carregar();
+      enviar(dados);
+    },
+    save_state: function (json) {
+      var dados = null;
+      try { dados = normalizar(JSON.parse(json || '{}')); } catch (erro) { dados = null; }
+      if (!dados) return;
+      salvar(dados);
+      agendar(dados);
+    },
+    simulate: function (json) {
+      var cenario = null;
+      try { cenario = JSON.parse(json || '{}'); } catch (erro) { cenario = null; }
+      window.setTimeout(function () {
+        var atuais = carregar();
+        var resultado = calcular(atuais, cenario && cenario.catalogo, cenario && cenario.regras);
+        window.Marcenaria.simulation({
+          orcamento: resultado.orcamento,
+          materiais: resultado.materiais
+        });
+      }, 0);
+    },
+    import_json: function () {
+      importarArquivo();
+    },
+    reset_state: function () {
+      var dados = padrao();
+      salvar(dados);
+      agendar(dados, 'Padrões restaurados neste navegador.');
+    }
+  };
+})();
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  function numero(valor, casas) {
+    var n = Number(valor);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('pt-BR', {
+      minimumFractionDigits: casas,
+      maximumFractionDigits: casas
+    });
+  }
+
+  function normalizar(valor) {
+    return String(valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function materialPara(parte, catalogo) {
+    var itens = Array.isArray(catalogo) ? catalogo : [];
+    var id = String(parte.material_id || '');
+    var i;
+    if (id) {
+      for (i = 0; i < itens.length; i += 1) {
+        if (String(itens[i].id) === id) return itens[i];
+      }
+    }
+    var nome = normalizar(parte.material_nome);
+    if (!nome) return null;
+    for (i = 0; i < itens.length; i += 1) {
+      if (normalizar(itens[i].nome) === nome) return itens[i];
+    }
+    return null;
+  }
+
+  function fitaPorPeca(parte) {
+    var comp = Number(parte.comprimento) || 0;
+    var larg = Number(parte.largura) || 0;
+    switch (parte.fita_modo || '4') {
+      case '4': return 2 * (comp + larg) / 1000;
+      case '2_comprimento': return 2 * comp / 1000;
+      case '2_largura': return 2 * larg / 1000;
+      case '1_comprimento': return comp / 1000;
+      case '1_largura': return larg / 1000;
+      default: return 0;
+    }
+  }
+
+  function parametros(regras) {
+    var r = regras || {};
+    return {
+      preco_m2: Math.max(0, Number(r.preco_m2) || 0),
+      fita_m: Math.max(0, Number(r.fita_m) || 0),
+      ferragens_valor: Math.max(0, Number(r.ferragens_valor) || 0),
+      perda_pct: Math.min(100, Math.max(0, Number(r.perda_pct) || 0)),
+      mao_de_obra_pct: Math.min(1000, Math.max(0, Number(r.mao_de_obra_pct) || 0)),
+      margem_pct: Math.min(1000, Math.max(0, Number(r.margem_pct) || 0))
+    };
+  }
+
+  function calcular(pecas, catalogo, regras) {
+    var p = parametros(regras);
+    var perdaPct = p.perda_pct;
+    var maoPct = p.mao_de_obra_pct;
+    var margemPct = p.margem_pct;
+    var fitaPreco = p.fita_m;
+    var ferragens = p.ferragens_valor;
+    var precoBase = p.preco_m2;
+    var grupos = {};
+    var orcGrupos = {};
+    var matGrupos = {};
+    var areaTotal = 0;
+    var fitaTotal = 0;
+    var pesoTotal = 0;
+    var materialTotal = 0;
+    var quantidadeTotal = 0;
+
+    (Array.isArray(pecas) ? pecas : []).forEach(function (parte) {
+      if (!parte || parte.tipo === 'estrutura') return;
+      var comp = Number(parte.comprimento);
+      var larg = Number(parte.largura);
+      var esp = Number(parte.espessura);
+      var qtd = Math.max(1, Math.min(9999, Number(parte.quantidade) || 1));
+      if (!(comp > 0 && larg > 0 && esp > 0)) return;
+
+      var item = materialPara(parte, catalogo);
+      var nome = item ? item.nome : (parte.material_nome || 'Sem material');
+      var preco = item && Number(item.preco_m2) > 0 ? Number(item.preco_m2) : precoBase;
+      var densidade = item && Number(item.densidade_kg_m3) > 0 ? Number(item.densidade_kg_m3) : 700;
+      var area = comp * larg / 1000000 * qtd;
+      var fita = fitaPorPeca(parte) * qtd;
+      var peso = comp * larg * esp / 1000000000 * qtd * densidade;
+      var chave = [parte.material_id || normalizar(parte.material_nome), esp.toFixed(1), comp.toFixed(1), larg.toFixed(1), parte.fita_modo || '4'].join('|');
+      var grupo = grupos[chave];
+
+      if (!grupo) {
+        grupo = grupos[chave] = {
+          material_id: item ? item.id : (parte.material_id || ''),
+          material_nome: nome,
+          espessura: esp,
+          comprimento: comp,
+          largura: larg,
+          quantidade: 0,
+          area_m2: 0,
+          fita_m: 0,
+          peso_kg: 0,
+          pecas: [],
+          fita_modo: parte.fita_modo || '4'
+        };
+      }
+      grupo.quantidade += qtd;
+      grupo.area_m2 += area;
+      grupo.fita_m += fita;
+      grupo.peso_kg += peso;
+      if (grupo.pecas.indexOf(parte.nome) < 0) grupo.pecas.push(parte.nome);
+
+      var og = orcGrupos[nome];
+      if (!og) {
+        og = orcGrupos[nome] = {
+          material_id: item ? item.id : (parte.material_id || ''),
+          material_nome: nome,
+          area_m2: 0,
+          quantidade: 0,
+          preco_m2: preco,
+          custo_material: 0,
+          fita_m: 0,
+          peso_kg: 0
+        };
+      }
+      og.area_m2 += area;
+      og.quantidade += qtd;
+      og.custo_material += area * preco;
+      og.fita_m += fita;
+      og.peso_kg += peso;
+
+      var chaveMaterial = [item ? item.id : (parte.material_id || normalizar(parte.material_nome)), esp.toFixed(1)].join('|');
+      var mg = matGrupos[chaveMaterial];
+      if (!mg) {
+        mg = matGrupos[chaveMaterial] = {
+          material_id: item ? item.id : (parte.material_id || ''),
+          material_nome: nome,
+          espessura: esp,
+          quantidade: 0,
+          area_m2: 0,
+          area_com_perda_m2: 0,
+          preco_m2: preco,
+          custo_material: 0,
+          custo_com_perda: 0,
+          fita_m: 0,
+          peso_kg: 0,
+          pecas: []
+        };
+      }
+      mg.quantidade += qtd;
+      mg.area_m2 += area;
+      mg.area_com_perda_m2 += area * (1 + perdaPct / 100);
+      mg.custo_material += area * preco;
+      mg.custo_com_perda += area * preco * (1 + perdaPct / 100);
+      mg.fita_m += fita;
+      mg.peso_kg += peso;
+      if (mg.pecas.indexOf(parte.nome) < 0) mg.pecas.push(parte.nome);
+
+      areaTotal += area;
+      fitaTotal += fita;
+      pesoTotal += peso;
+      materialTotal += area * preco;
+      quantidadeTotal += qtd;
+    });
+
+    var linhas = Object.keys(grupos).map(function (chave) { return grupos[chave]; });
+    linhas.sort(function (a, b) {
+      return (a.material_nome || '').localeCompare(b.material_nome || '') ||
+        (a.espessura - b.espessura) ||
+        (b.comprimento - a.comprimento) ||
+        (b.largura - a.largura);
+    });
+
+    var materiaisLinhas = Object.keys(matGrupos).map(function (chave) { return matGrupos[chave]; });
+    materiaisLinhas.sort(function (a, b) {
+      return (a.material_nome || '').localeCompare(b.material_nome || '') ||
+        (a.espessura - b.espessura);
+    });
+
+    var perda = materialTotal * perdaPct / 100;
+    var fita = fitaTotal * fitaPreco;
+    var subtotal = materialTotal + perda + fita + ferragens;
+    var mao = subtotal * maoPct / 100;
+    var margem = (subtotal + mao) * margemPct / 100;
+    var total = subtotal + mao + margem;
+    var totaisMateriais = {
+      area_m2: areaTotal,
+      area_com_perda_m2: areaTotal * (1 + perdaPct / 100),
+      material: materialTotal,
+      perda: perda,
+      fita_m: fitaTotal,
+      fita: fita,
+      ferragens: ferragens,
+      subtotal: subtotal,
+      mao_de_obra: mao,
+      margem: margem,
+      total: total,
+      peso_kg: pesoTotal,
+      quantidade: quantidadeTotal,
+      linhas: materiaisLinhas.length
+    };
+
+    return {
+      corte: {
+        linhas: linhas,
+        totais: {
+          linhas: linhas.length,
+          quantidade: linhas.reduce(function (s, l) { return s + l.quantidade; }, 0),
+          area_m2: linhas.reduce(function (s, l) { return s + l.area_m2; }, 0),
+          fita_m: linhas.reduce(function (s, l) { return s + l.fita_m; }, 0),
+          peso_kg: linhas.reduce(function (s, l) { return s + l.peso_kg; }, 0)
+        }
+      },
+      materiais: {
+        linhas: materiaisLinhas,
+        totais: totaisMateriais,
+        parametros: p
+      },
+      orcamento: {
+        area_m2: areaTotal,
+        area_com_perda_m2: areaTotal * (1 + perdaPct / 100),
+        material: materialTotal,
+        perda: perda,
+        fita: fita,
+        fita_m: fitaTotal,
+        ferragens: ferragens,
+        subtotal: subtotal,
+        mao_de_obra: mao,
+        margem: margem,
+        total: total,
+        peso_kg: pesoTotal,
+        por_material: Object.keys(orcGrupos).map(function (chave) { return orcGrupos[chave]; }).sort(function (a, b) {
+          return (a.material_nome || '').localeCompare(b.material_nome || '');
+        }),
+        parametros: p
+      }
+    };
+  }
+
+  function csvCampo(valor) {
+    var texto = valor === null || valor === undefined ? '' : String(valor);
+    if (texto.indexOf(';') >= 0 || texto.indexOf('"') >= 0 || texto.indexOf('\n') >= 0 || texto.indexOf('\r') >= 0) {
+      return '"' + texto.replace(/"/g, '""') + '"';
+    }
+    return texto;
+  }
+
+  function csvLinhas(cabecalhos, linhas) {
+    return [cabecalhos].concat(linhas).map(function (linha) {
+      return linha.map(csvCampo).join(';');
+    }).join('\r\n') + '\r\n';
+  }
+
+  function csvCorte(derivados) {
+    var linhas = (derivados && derivados.corte && derivados.corte.linhas) || [];
+    return csvLinhas(
+      ['Material', 'Espessura (mm)', 'Comprimento (mm)', 'Largura (mm)', 'Quantidade', 'Área (m²)', 'Fita (m)', 'Peso (kg)', 'Peças'],
+      linhas.map(function (l) {
+        return [l.material_nome, numero(l.espessura, 1), numero(l.comprimento, 1), numero(l.largura, 1), l.quantidade, numero(l.area_m2, 3), numero(l.fita_m, 2), numero(l.peso_kg, 2), (l.pecas || []).join(', ')];
+      })
+    );
+  }
+
+  function csvMateriais(derivados) {
+    var m = (derivados && derivados.materiais) || {};
+    var linhas = (m.linhas || []).map(function (l) {
+      return [
+        l.material_nome,
+        numero(l.espessura, 1),
+        l.quantidade,
+        numero(l.area_m2, 3),
+        numero(l.area_com_perda_m2, 3),
+        'R$ ' + numero(l.preco_m2, 2),
+        'R$ ' + numero(l.custo_material, 2),
+        'R$ ' + numero(l.custo_com_perda, 2),
+        numero(l.fita_m, 2),
+        numero(l.peso_kg, 2),
+        (l.pecas || []).join(', ')
+      ];
+    });
+    var t = m.totais || {};
+    var p = m.parametros || {};
+    linhas.push(['Perda de chapa', '', '', '', '', '', '', '', '', '', numero(p.perda_pct, 1) + '% = R$ ' + numero(t.perda, 2)]);
+    linhas.push(['Fita de borda', '', '', '', '', '', '', '', numero(t.fita_m, 2), '', 'R$ ' + numero(t.fita, 2)]);
+    linhas.push(['Ferragens', '', '', '', '', '', '', '', '', '', 'R$ ' + numero(t.ferragens, 2)]);
+    linhas.push(['Mão de obra', '', '', '', '', '', '', '', '', '', 'R$ ' + numero(t.mao_de_obra, 2)]);
+    linhas.push(['Margem', '', '', '', '', '', '', '', '', '', 'R$ ' + numero(t.margem, 2)]);
+    linhas.push(['Total', '', '', numero(t.area_m2, 3), numero(t.area_com_perda_m2, 3), '', 'R$ ' + numero(t.material, 2), 'R$ ' + numero((t.material || 0) + (t.perda || 0), 2), numero(t.fita_m, 2), numero(t.peso_kg, 2), 'R$ ' + numero(t.total, 2)]);
+    return csvLinhas(
+      ['Material', 'Espessura (mm)', 'Quantidade', 'Área (m²)', 'Área com perda (m²)', 'Preço/m²', 'Custo do material', 'Custo com perda', 'Fita (m)', 'Peso (kg)', 'Peças'],
+      linhas
+    );
+  }
+
+  function csvOrcamento(derivados) {
+    var o = (derivados && derivados.orcamento) || {};
+    var linhas = [];
+    (o.por_material || []).forEach(function (g) {
+      linhas.push(['Material', g.material_nome, numero(g.area_m2, 3) + ' m² × R$ ' + numero(g.preco_m2, 2) + '/m²', 'R$ ' + numero(g.custo_material, 2)]);
+    });
+    linhas.push(['Fita de borda', 'Fita', numero(o.fita_m, 2) + ' m × R$ ' + numero(o.parametros && o.parametros.fita_m, 2) + '/m', 'R$ ' + numero(o.fita, 2)]);
+    linhas.push(['Ferragens', 'Valor informado', '', 'R$ ' + numero(o.ferragens, 2)]);
+    linhas.push(['Perda', numero(o.parametros && o.parametros.perda_pct, 1) + '%', 'Sobre o material', 'R$ ' + numero(o.perda, 2)]);
+    linhas.push(['Mão de obra', numero(o.parametros && o.parametros.mao_de_obra_pct, 1) + '%', 'Sobre o subtotal', 'R$ ' + numero(o.mao_de_obra, 2)]);
+    linhas.push(['Margem', numero(o.parametros && o.parametros.margem_pct, 1) + '%', 'Sobre custo + mão de obra', 'R$ ' + numero(o.margem, 2)]);
+    linhas.push(['Peso estimado', 'Calculado', numero(o.peso_kg, 2) + ' kg', '']);
+    linhas.push(['Total', '', '', 'R$ ' + numero(o.total, 2)]);
+    return csvLinhas(['Tipo', 'Descrição', 'Detalhe', 'Valor (R$)'], linhas);
+  }
+
+  global.MarcenariaCalc = {
+    numero: numero,
+    normalizar: normalizar,
+    calcular: calcular,
+    csvCorte: csvCorte,
+    csvMateriais: csvMateriais,
+    csvOrcamento: csvOrcamento
+  };
+})(window);
+
+(function () {
+  'use strict';
+
+  var api = window.sketchup || null;
+  var Calc = window.MarcenariaCalc;
+  var toastTimer = null;
+
+  var CATALOGO_PADRAO = [
+    { id: 'mdf-18', nome: 'MDF 18 mm', tipo: 'Chapa', espessura: 18, preco_m2: 95, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 },
+    { id: 'mdf-15', nome: 'MDF 15 mm', tipo: 'Chapa', espessura: 15, preco_m2: 82, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 }
+  ];
+  var REGRAS_PADRAO = { preco_m2: 95, fita_m: 3.5, ferragens_valor: 0, perda_pct: 10, mao_de_obra_pct: 25, margem_pct: 20 };
+  var CHAVES_REGRAS = ['preco_m2', 'fita_m', 'ferragens_valor', 'perda_pct', 'mao_de_obra_pct', 'margem_pct'];
+
+  var state = {
+    schema_version: 2,
+    catalogo: [],
+    pecas: [],
+    biblioteca: [],
+    regras: Object.assign({}, REGRAS_PADRAO),
+    modelo: { nome: 'Nenhum modelo lido', arquivo: '', pecas: [], grupos: [], estruturas: 0, ignorados: 0, truncado: false, total: 0, unidades: 'mm' },
+    selecao: selecaoVazia(),
+    derivados: { corte: { linhas: [], totais: {} }, materiais: { linhas: [], totais: {} }, orcamento: {} },
+    versao: ''
+  };
+
+  var ui = {
+    modeloVisao: 'arvore',
+    gruposAbertos: {},
+    modeloAssinatura: ''
+  };
+
+  var lab = {
+    assinatura: '',
+    regras: null,
+    precos: {},
+    resultado: null,
+    materiais: null
+  };
+
+  function $(seletor, raiz) { return (raiz || document).querySelector(seletor); }
+  function $$(seletor, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(seletor)); }
+
+  function esc(valor) {
+    return String(valor === null || valor === undefined ? '' : valor).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtNum(valor, casas) { return Calc.numero(valor, casas); }
+  function fmtMoney(valor) { return 'R$ ' + Calc.numero(valor, 2); }
+  function fmtMm(valor) { return Calc.numero(valor, 1) + ' mm'; }
+
+  function selecaoVazia() {
+    return {
+      nome: 'Nenhuma seleção verificada',
+      pecas: [],
+      grupos: [],
+      estruturas: 0,
+      ignorados: 0,
+      truncado: false,
+      total: 0,
+      selecionados: 0,
+      selecao: false,
+      verificacao: { total: 0, ok: 0, atencao: 0, erro: 0 }
+    };
+  }
+
+  function setStatus(texto, tipo) {
+    $('#status-text').textContent = texto;
+    var ponto = $('#status-dot');
+    ponto.className = 'status-dot' + (tipo ? ' ' + tipo : '');
+  }
+
+  function notify(mensagem) {
+    var toast = $('#toast');
+    toast.textContent = mensagem;
+    toast.className = 'toast show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.className = 'toast'; }, 3200);
+  }
+
+  function apiCall(nome, payload) {
+    if (!api || typeof api[nome] !== 'function') return false;
+    if (payload === undefined) api[nome](); else api[nome](payload);
+    return true;
+  }
+
+  function materialNome(parte) {
+    var id = String(parte.material_id || '');
+    var i;
+    if (id) {
+      for (i = 0; i < state.catalogo.length; i += 1) {
+        if (String(state.catalogo[i].id) === id) return state.catalogo[i].nome;
+      }
+    }
+    return parte.material_nome || 'Sem material';
+  }
+
+  function fitaOptions(selecionado) {
+    var opcoes = [
+      ['4', '4 lados'], ['2_comprimento', '2 lados (comprimento)'], ['2_largura', '2 lados (largura)'],
+      ['1_comprimento', '1 lado (comprimento)'], ['1_largura', '1 lado (largura)'], ['nenhuma', 'Sem fita']
+    ];
+    return opcoes.map(function (opcao) {
+      return '<option value="' + opcao[0] + '"' + (opcao[0] === (selecionado || '4') ? ' selected' : '') + '>' + opcao[1] + '</option>';
+    }).join('');
+  }
+
+  function vazio(mensagem) { return '<div class="empty">' + esc(mensagem) + '</div>'; }
+
+  function tabela(cabecalhos, linhas) {
+    if (!linhas.length) return vazio('Nenhum item para exibir.');
+    var th = cabecalhos.map(function (h) { return '<th>' + h + '</th>'; }).join('');
+    return '<table><thead><tr>' + th + '</tr></thead><tbody>' + linhas.join('') + '</tbody></table>';
+  }
+
+  function cards(itens) {
+    return itens.map(function (item) {
+      return '<div class="metric-card"><span class="metric-label">' + esc(item[0]) + '</span><strong>' + esc(item[1]) + '</strong><small>' + esc(item[2] || '') + '</small></div>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderModelo();
+    renderSelecao();
+    renderCatalogo();
+    renderPecas();
+    renderBiblioteca();
+    renderMaterialSelect();
+    renderCorte();
+    renderMateriais();
+    renderOrcamento();
+    renderParametros();
+    renderLab();
+    $('#versao').textContent = 'v' + (state.versao || '0.5.0');
+  }
+
+  function assinaturaModelo(m) {
+    return [m.arquivo || '', m.lido_em || '', m.total || 0, (m.grupos || []).length].join('|');
+  }
+
+  function prepararArvore(m) {
+    var assinatura = assinaturaModelo(m);
+    if (assinatura !== ui.modeloAssinatura) {
+      ui.modeloAssinatura = assinatura;
+      ui.gruposAbertos = {};
+    }
+  }
+
+  function montarArvore(m) {
+    var grupos = Array.isArray(m.grupos) ? m.grupos : [];
+    var pecas = Array.isArray(m.pecas) ? m.pecas : [];
+    var porId = {};
+    var raizes = [];
+
+    grupos.forEach(function (grupo) {
+      porId[grupo.id] = { tipo: 'grupo', dados: grupo, filhos: [] };
+    });
+
+    grupos.forEach(function (grupo) {
+      var no = porId[grupo.id];
+      var pai = grupo.pai_id ? porId[grupo.pai_id] : null;
+      if (pai) pai.filhos.push(no); else raizes.push(no);
+    });
+
+    pecas.forEach(function (peca) {
+      if (peca.tipo === 'estrutura') return;
+      var no = { tipo: 'peca', dados: peca, filhos: [] };
+      var pai = peca.pai_id ? porId[peca.pai_id] : null;
+      if (pai) pai.filhos.push(no); else raizes.push(no);
+    });
+
+    function ordenar(nos) {
+      nos.sort(function (a, b) {
+        return (Number(a.dados.ordem) || 0) - (Number(b.dados.ordem) || 0);
+      });
+      nos.forEach(function (no) { ordenar(no.filhos); });
+    }
+    ordenar(raizes);
+    return raizes;
+  }
+
+  function fmtMedidas(valores) {
+    if (!Array.isArray(valores) || !valores.length) return '—';
+    return valores.map(function (valor) { return fmtNum(valor, 1); }).join(' × ');
+  }
+
+  function resumoPeca(peca) {
+    var v = peca.verificacao || {};
+    var status = v.status === 'erro' || v.status === 'atencao' ? v.status : 'ok';
+    return {
+      status: status,
+      label: status === 'erro' ? 'Erro' : status === 'atencao' ? 'Atenção' : 'OK',
+      alertas: Array.isArray(v.alertas) ? v.alertas.join(' ') : (v.resumo || ''),
+      resumo: v.resumo || ''
+    };
+  }
+
+  function linhaGrupo(grupo, nivel, aberto) {
+    var id = esc(grupo.id);
+    var nome = esc(grupo.nome || 'Grupo sem nome');
+    var tipo = grupo.tipo_entidade === 'Componente' ? 'Componente' : 'Grupo';
+    var envelope = Array.isArray(grupo.envelope) && grupo.envelope.length
+      ? grupo.envelope
+      : [grupo.comprimento, grupo.largura, grupo.altura];
+    var quantidade = Number(grupo.filhos) || 0;
+    var contagem = quantidade ? quantidade + ' filho(s)' : 'sem filhos';
+    return '<tr class="tree-grupo-row">' +
+      '<td title="' + esc(grupo.caminho || grupo.nome || '') + '">' +
+        '<div class="tree-name" data-toggle-grupo="' + id + '" style="padding-left:' + (nivel * 18) + 'px">' +
+          '<button type="button" class="tree-toggle" aria-expanded="' + (aberto ? 'true' : 'false') + '" aria-label="' + (aberto ? 'Recolher ' : 'Expandir ') + nome + '">' + (aberto ? '▾' : '▸') + '</button>' +
+          '<span class="tree-name-text">' + nome + '</span>' +
+        '</div>' +
+      '</td>' +
+      '<td><span class="pill grupo">' + tipo + '</span></td>' +
+      '<td class="num" title="Envelope do grupo: largura × altura × profundidade">' + fmtMedidas(envelope) + '</td>' +
+      '<td>' + esc(grupo.material || '—') + '</td>' +
+      '<td>' + esc(grupo.tag || '—') + '</td>' +
+      '<td><span class="pill contagem" title="' + (grupo.expandido === false ? 'Grupo não percorrido nesta leitura' : 'Componentes filhos diretos') + '">' + contagem + '</span></td>' +
+      '</tr>';
+  }
+
+  function linhaPeca(peca, nivel) {
+    var v = resumoPeca(peca);
+    var medidas = [peca.comprimento, peca.largura, peca.espessura].map(function (valor) {
+      return fmtNum(valor, 1);
+    }).join(' × ');
+    return '<tr class="tree-item-row">' +
+      '<td title="' + esc(peca.caminho || '') + '">' +
+        '<div class="tree-name" style="padding-left:' + (nivel * 18 + 28) + 'px">' +
+          '<span class="tree-dot"></span>' +
+          '<span class="tree-name-text">' + esc(peca.nome) + '</span>' +
+        '</div>' +
+      '</td>' +
+      '<td><span class="pill placa">Placa</span></td>' +
+      '<td class="num" title="Comprimento × largura × espessura">' + medidas + '</td>' +
+      '<td>' + esc(peca.material || '—') + '</td>' +
+      '<td>' + esc(peca.tag || '—') + '</td>' +
+      '<td><span class="pill ' + v.status + '" title="' + esc(v.alertas) + '">' + v.label + '</span> ' + esc(v.resumo || '') + '</td>' +
+      '</tr>';
+  }
+
+  function linhaNotaGrupo(grupo, nivel) {
+    var texto = grupo.expandido === false
+      ? 'Conteúdo não lido nesta leitura. Aumente a profundidade ou inclua os componentes aninhados e leia novamente.'
+      : (Number(grupo.filhos) > 0
+        ? 'Os componentes filhos não foram classificados como placas.'
+        : 'Sem componentes filhos.');
+    return '<tr class="tree-empty"><td colspan="6"><div style="padding-left:' + (nivel * 18 + 28) + 'px">' + esc(texto) + '</div></td></tr>';
+  }
+
+  function renderModeloArvore(m) {
+    prepararArvore(m);
+    var raizes = montarArvore(m);
+    var linhas = [];
+
+    function visitar(no, nivel) {
+      if (no.tipo === 'grupo') {
+        var aberto = !!ui.gruposAbertos[no.dados.id];
+        linhas.push(linhaGrupo(no.dados, nivel, aberto));
+        if (!aberto) return;
+        if (!no.filhos.length) {
+          linhas.push(linhaNotaGrupo(no.dados, nivel + 1));
+          return;
+        }
+        no.filhos.forEach(function (filho) { visitar(filho, nivel + 1); });
+      } else {
+        linhas.push(linhaPeca(no.dados, nivel));
+      }
+    }
+
+    raizes.forEach(function (no) { visitar(no, 0); });
+
+    if (!linhas.length) {
+      $('#modelo-tabela').innerHTML = vazio('Nenhum grupo ou placa encontrado. Leia o modelo para montar a árvore.');
+      return;
+    }
+    $('#modelo-tabela').innerHTML = '<table class="tree-table"><thead><tr>' +
+      '<th>Item</th><th>Tipo</th><th class="num">Medidas (mm)</th><th>Material</th><th>Tag</th><th>Situação</th>' +
+      '</tr></thead><tbody>' + linhas.join('') + '</tbody></table>';
+  }
+
+  function renderModeloLista(pecas) {
+    var linhas = pecas.map(function (p) {
+      var tipo = p.tipo === 'estrutura' ? 'estrutura' : 'placa';
+      return '<tr>' +
+        '<td title="' + esc(p.caminho || '') + '">' + esc(p.nome) + '</td>' +
+        '<td><span class="pill ' + tipo + '">' + (tipo === 'estrutura' ? 'Estrutura' : 'Placa') + '</span></td>' +
+        '<td class="num">' + fmtNum(p.comprimento, 1) + '</td>' +
+        '<td class="num">' + fmtNum(p.largura, 1) + '</td>' +
+        '<td class="num">' + fmtNum(p.espessura, 1) + '</td>' +
+        '<td>' + esc(p.material || '—') + '</td>' +
+        '<td>' + esc(p.tag || '—') + '</td>' +
+        '</tr>';
+    });
+    $('#modelo-tabela').innerHTML = tabela(['Peça', 'Tipo', 'Comprimento', 'Largura', 'Espessura', 'Material', 'Tag'], linhas);
+  }
+
+  function renderModelo() {
+    var m = state.modelo || {};
+    var pecas = Array.isArray(m.pecas) ? m.pecas : [];
+    var grupos = Array.isArray(m.grupos) ? m.grupos : [];
+    var placas = pecas.filter(function (p) { return p.tipo !== 'estrutura'; });
+    $('#modelo-nome').textContent = m.nome || 'Nenhum modelo lido';
+    $('#modelo-arquivo').textContent = m.arquivo || (m.unidades ? 'Unidades: ' + m.unidades : '—');
+    $('#modelo-placas').textContent = placas.length;
+    $('#modelo-total').textContent = pecas.length + ' item(ns) lido(s)';
+    $('#modelo-estruturas').textContent = m.estruturas || 0;
+    $('#modelo-grupos').textContent = grupos.length;
+    $('#modelo-ignorados').textContent = m.ignorados || 0;
+    $('#modelo-truncado').textContent = m.truncado ? 'Leitura truncada pelo limite' : '—';
+    $('#modelo-resumo').textContent = grupos.length
+      ? grupos.length + ' grupo(s) e ' + placas.length + ' placa(s). Abra um grupo para ver as medidas de cada item.'
+      : placas.length + ' placa(s) encontradas sem grupos.';
+    $('#modelo-arvore-resumo').textContent = grupos.length
+      ? grupos.length + ' grupo(s) · ' + placas.length + ' placa(s)'
+      : placas.length + ' placa(s)';
+
+    var visao = ui.modeloVisao === 'lista' ? 'lista' : 'arvore';
+    $$('#modelo-visao button').forEach(function (botao) {
+      var ativo = botao.getAttribute('data-visao') === visao;
+      botao.classList.toggle('active', ativo);
+      botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+    $('#modelo-arvore-tools').hidden = visao !== 'arvore';
+    $('#btn-expandir-grupos').disabled = !grupos.length;
+    $('#btn-recolher-grupos').disabled = !grupos.length;
+
+    if (m.erro) {
+      $('#modelo-tabela').innerHTML = '<div class="notice">' + esc(m.erro) + '</div>';
+      return;
+    }
+    if (visao === 'lista') {
+      renderModeloLista(pecas);
+    } else {
+      renderModeloArvore(m);
+    }
+  }
+
+  function renderSelecao() {
+    var s = state.selecao || selecaoVazia();
+    var pecas = Array.isArray(s.pecas) ? s.pecas : [];
+    var resumo = s.verificacao || {};
+    $('#selecao-metricas').innerHTML = cards([
+      ['Selecionados', String(s.selecionados || 0), 'itens no modelo'],
+      ['OK', String(resumo.ok || 0), 'sem alertas'],
+      ['Atenção', String(resumo.atencao || 0), 'conferir dados'],
+      ['Erros', String(resumo.erro || 0), 'medidas inválidas']
+    ]);
+
+    if (s.erro) {
+      $('#selecao-tabela').innerHTML = '<div class="notice">' + esc(s.erro) + '</div>';
+      return;
+    }
+    if (!pecas.length) {
+      $('#selecao-tabela').innerHTML = vazio('Selecione grupos ou componentes no SketchUp e clique em "Verificar seleção".');
+      return;
+    }
+
+    var linhas = pecas.map(function (p) {
+      var v = p.verificacao || {};
+      var status = v.status === 'erro' || v.status === 'atencao' ? v.status : 'ok';
+      var label = status === 'erro' ? 'Erro' : status === 'atencao' ? 'Atenção' : 'OK';
+      var tipo = p.tipo === 'estrutura' ? 'estrutura' : 'placa';
+      var filhos = Array.isArray(p.filhos_nomes) && p.filhos_nomes.length
+        ? p.filhos_nomes.join(', ')
+        : (Number(p.filhos) > 0 ? p.filhos + ' componente(s)' : '—');
+      var alertas = Array.isArray(v.alertas) ? v.alertas.join(' ') : (v.resumo || '');
+      return '<tr>' +
+        '<td title="' + esc(p.caminho || '') + '">' + esc(p.nome) + '</td>' +
+        '<td><span class="pill ' + tipo + '">' + (tipo === 'estrutura' ? 'Estrutura' : 'Placa') + '</span></td>' +
+        '<td class="num">' + fmtNum(p.comprimento, 1) + ' × ' + fmtNum(p.largura, 1) + ' × ' + fmtNum(p.espessura, 1) + '</td>' +
+        '<td>' + esc(p.material || '—') + '</td>' +
+        '<td>' + esc(p.tag || '—') + '</td>' +
+        '<td title="' + esc(filhos) + '">' + esc(filhos) + '</td>' +
+        '<td><span class="pill ' + status + '" title="' + esc(alertas) + '">' + label + '</span> ' + esc(v.resumo || '') + '</td>' +
+        '</tr>';
+    });
+    $('#selecao-tabela').innerHTML = tabela(
+      ['Item', 'Tipo', 'Medidas (mm)', 'Material', 'Tag', 'Componentes', 'Verificação'],
+      linhas
+    );
+  }
+
+  function renderCatalogo() {
+    var linhas = (state.catalogo || []).map(function (item) {
+      return '<tr>' +
+        '<td>' + esc(item.nome) + '</td>' +
+        '<td><span class="pill">' + esc(item.tipo || 'Chapa') + '</span></td>' +
+        '<td class="num">' + fmtNum(item.espessura, 1) + ' mm</td>' +
+        '<td class="num">' + fmtMoney(item.preco_m2) + '/m²</td>' +
+        '<td class="num">' + fmtMoney(item.preco_unitario) + '</td>' +
+        '<td class="num">' + fmtNum(item.densidade_kg_m3, 0) + ' kg/m³</td>' +
+        '<td class="actions-cell"><button class="btn secondary" type="button" data-remove-catalogo="' + esc(item.id) + '">Remover</button></td>' +
+        '</tr>';
+    });
+    $('#catalogo-tabela').innerHTML = tabela(['Nome', 'Tipo', 'Espessura', 'Preço/m²', 'Preço unit.', 'Densidade', ''], linhas);
+  }
+
+  function renderPecas() {
+    var linhas = (state.pecas || []).map(function (p) {
+      return '<tr>' +
+        '<td>' + esc(p.nome) + '</td>' +
+        '<td>' + esc(materialNome(p)) + '</td>' +
+        '<td class="num">' + fmtNum(p.comprimento, 1) + ' × ' + fmtNum(p.largura, 1) + ' × ' + fmtNum(p.espessura, 1) + '</td>' +
+        '<td><input class="qty-input" type="number" min="1" max="9999" step="1" value="' + (p.quantidade || 1) + '" data-qty="' + esc(p.id) + '"></td>' +
+        '<td><select class="fita-select" data-fita="' + esc(p.id) + '">' + fitaOptions(p.fita_modo) + '</select></td>' +
+        '<td><span class="pill">' + esc(p.origem || 'Manual') + '</span></td>' +
+        '<td class="actions-cell"><button class="btn secondary" type="button" data-remove-peca="' + esc(p.id) + '">Remover</button></td>' +
+        '</tr>';
+    });
+    $('#pecas-tabela').innerHTML = tabela(['Peça', 'Material', 'Comprimento × Largura × Espessura', 'Qtd.', 'Fita', 'Origem', ''], linhas);
+  }
+
+  function renderBiblioteca() {
+    var linhas = (state.biblioteca || []).map(function (p) {
+      return '<tr>' +
+        '<td>' + esc(p.nome) + '</td>' +
+        '<td>' + esc(materialNome(p)) + '</td>' +
+        '<td class="num">' + fmtNum(p.comprimento, 1) + ' × ' + fmtNum(p.largura, 1) + ' × ' + fmtNum(p.espessura, 1) + '</td>' +
+        '<td class="num">' + (p.quantidade || 1) + '</td>' +
+        '<td>' + esc(fitaLabel(p.fita_modo)) + '</td>' +
+        '<td class="actions-cell">' +
+          '<button class="btn primary" type="button" data-add-biblioteca="' + esc(p.id) + '">Adicionar à lista</button> ' +
+          '<button class="btn secondary" type="button" data-remove-biblioteca="' + esc(p.id) + '">Remover</button>' +
+        '</td>' +
+        '</tr>';
+    });
+    $('#biblioteca-tabela').innerHTML = tabela(['Peça', 'Material', 'Comprimento × Largura × Espessura', 'Qtd.', 'Fita', ''], linhas);
+  }
+
+  function fitaLabel(modo) {
+    var mapa = {
+      '4': '4 lados', '2_comprimento': '2 lados (comprimento)', '2_largura': '2 lados (largura)',
+      '1_comprimento': '1 lado (comprimento)', '1_largura': '1 lado (largura)', 'nenhuma': 'Sem fita'
+    };
+    return mapa[modo] || '4 lados';
+  }
+
+  function renderMaterialSelect() {
+    preencherMaterialSelect($('#peca-material'));
+    preencherMaterialSelect($('#biblioteca-material'));
+  }
+
+  function preencherMaterialSelect(select) {
+    if (!select) return;
+    var atual = select.value;
+    var opcoes = ['<option value="">Sem material (preço base)</option>'];
+    (state.catalogo || []).forEach(function (item) {
+      if ((item.tipo || 'Chapa') === 'Chapa') {
+        opcoes.push('<option value="' + esc(item.id) + '">' + esc(item.nome) + '</option>');
+      }
+    });
+    select.innerHTML = opcoes.join('');
+    if (atual) select.value = atual;
+  }
+
+  function renderCorte() {
+    var d = state.derivados || {};
+    if (d.erro) {
+      $('#corte-metricas').innerHTML = '';
+      $('#corte-tabela').innerHTML = '<div class="notice">' + esc(d.erro) + '</div>';
+      return;
+    }
+    var c = d.corte || { linhas: [], totais: {} };
+    var t = c.totais || {};
+    $('#corte-metricas').innerHTML = cards([
+      ['Linhas de corte', String(t.linhas || 0), 'medidas agrupadas'],
+      ['Peças', String(t.quantidade || 0), 'unidades'],
+      ['Área', fmtNum(t.area_m2, 3) + ' m²', 'sem perda'],
+      ['Fita', fmtNum(t.fita_m, 2) + ' m', 'perímetro selecionado'],
+      ['Peso', fmtNum(t.peso_kg, 2) + ' kg', 'estimado']
+    ]);
+    var linhas = (c.linhas || []).map(function (l) {
+      return '<tr>' +
+        '<td>' + esc(l.material_nome) + '</td>' +
+        '<td class="num">' + fmtNum(l.espessura, 1) + '</td>' +
+        '<td class="num">' + fmtNum(l.comprimento, 1) + '</td>' +
+        '<td class="num">' + fmtNum(l.largura, 1) + '</td>' +
+        '<td class="num">' + l.quantidade + '</td>' +
+        '<td class="num">' + fmtNum(l.area_m2, 3) + '</td>' +
+        '<td class="num">' + fmtNum(l.fita_m, 2) + '</td>' +
+        '<td class="num">' + fmtNum(l.peso_kg, 2) + '</td>' +
+        '<td>' + esc((l.pecas || []).join(', ')) + '</td>' +
+        '</tr>';
+    });
+    $('#corte-tabela').innerHTML = tabela(['Material', 'Esp. (mm)', 'Comp. (mm)', 'Larg. (mm)', 'Qtd.', 'Área (m²)', 'Fita (m)', 'Peso (kg)', 'Peças'], linhas);
+  }
+
+  function renderMateriais() {
+    var d = state.derivados || {};
+    if (d.erro) {
+      $('#materiais-metricas').innerHTML = '';
+      $('#materiais-tabela').innerHTML = '<div class="notice">' + esc(d.erro) + '</div>';
+      $('#materiais-custos').innerHTML = '';
+      return;
+    }
+    var m = d.materiais || { linhas: [], totais: {}, parametros: {} };
+    var t = m.totais || {};
+    var p = m.parametros || {};
+    $('#materiais-metricas').innerHTML = cards([
+      ['Materiais', String((m.linhas || []).length), 'linhas de compra'],
+      ['Área', fmtNum(t.area_m2, 3) + ' m²', 'com perda: ' + fmtNum(t.area_com_perda_m2, 3) + ' m²'],
+      ['Custo do material', fmtMoney(t.material), 'preços do catálogo'],
+      ['Fita', fmtNum(t.fita_m, 2) + ' m', fmtMoney(t.fita)],
+      ['Total', fmtMoney(t.total), 'com mão de obra e margem'],
+      ['Peso', fmtNum(t.peso_kg, 2) + ' kg', 'estimado']
+    ]);
+
+    var linhas = (m.linhas || []).map(function (l) {
+      return '<tr>' +
+        '<td>' + esc(l.material_nome) + '</td>' +
+        '<td class="num">' + fmtNum(l.espessura, 1) + '</td>' +
+        '<td class="num">' + l.quantidade + '</td>' +
+        '<td class="num">' + fmtNum(l.area_m2, 3) + '</td>' +
+        '<td class="num">' + fmtNum(l.area_com_perda_m2, 3) + '</td>' +
+        '<td class="num">' + fmtMoney(l.preco_m2) + '/m²</td>' +
+        '<td class="num">' + fmtMoney(l.custo_material) + '</td>' +
+        '<td class="num">' + fmtNum(l.fita_m, 2) + '</td>' +
+        '<td class="num">' + fmtNum(l.peso_kg, 2) + '</td>' +
+        '<td>' + esc((l.pecas || []).join(', ')) + '</td>' +
+        '</tr>';
+    });
+    $('#materiais-tabela').innerHTML = tabela(
+      ['Material', 'Esp. (mm)', 'Qtd.', 'Área (m²)', 'Área c/ perda (m²)', 'Preço/m²', 'Custo', 'Fita (m)', 'Peso (kg)', 'Peças'],
+      linhas
+    );
+
+    var custos = [
+      ['Material', 'Custo direto dos materiais', fmtMoney(t.material)],
+      ['Perda de chapa', fmtNum(p.perda_pct, 1) + '% sobre o material', fmtMoney(t.perda)],
+      ['Fita de borda', fmtNum(t.fita_m, 2) + ' m × ' + fmtMoney(p.fita_m) + '/m', fmtMoney(t.fita)],
+      ['Ferragens', 'Valor informado', fmtMoney(t.ferragens)],
+      ['Mão de obra', fmtNum(p.mao_de_obra_pct, 1) + '% sobre o subtotal', fmtMoney(t.mao_de_obra)],
+      ['Margem', fmtNum(p.margem_pct, 1) + '% sobre custo + mão de obra', fmtMoney(t.margem)],
+      ['Total', 'Estimativa local', '<strong>' + fmtMoney(t.total) + '</strong>']
+    ];
+    $('#materiais-custos').innerHTML = tabela(['Item', 'Detalhe', 'Valor'], custos.map(function (linha) {
+      return '<tr><td>' + esc(linha[0]) + '</td><td>' + esc(linha[1]) + '</td><td class="num">' + linha[2] + '</td></tr>';
+    }));
+  }
+
+  function renderOrcamento() {
+    var d = state.derivados || {};
+    if (d.erro) {
+      $('#orcamento-metricas').innerHTML = '';
+      $('#orcamento-tabela').innerHTML = '<div class="notice">' + esc(d.erro) + '</div>';
+      return;
+    }
+    var o = d.orcamento || {};
+    var p = o.parametros || {};
+    $('#orcamento-metricas').innerHTML = cards([
+      ['Material', fmtMoney(o.material), 'perda de ' + fmtNum(p.perda_pct, 1) + '%'],
+      ['Fita', fmtMoney(o.fita), fmtNum(o.fita_m, 2) + ' m'],
+      ['Mão de obra', fmtMoney(o.mao_de_obra), fmtNum(p.mao_de_obra_pct, 1) + '% do subtotal'],
+      ['Margem', fmtMoney(o.margem), fmtNum(p.margem_pct, 1) + '%'],
+      ['Total', fmtMoney(o.total), 'estimativa local'],
+      ['Área', fmtNum(o.area_m2, 3) + ' m²', 'com perda: ' + fmtNum(o.area_com_perda_m2, 3) + ' m²']
+    ]);
+
+    var linhas = (o.por_material || []).map(function (g) {
+      return '<tr>' +
+        '<td>' + esc(g.material_nome) + '</td>' +
+        '<td class="num">' + fmtNum(g.area_m2, 3) + ' m²</td>' +
+        '<td class="num">' + fmtMoney(g.preco_m2) + '/m²</td>' +
+        '<td class="num">' + fmtMoney(g.custo_material) + '</td>' +
+        '<td class="num">' + fmtNum(g.peso_kg, 2) + ' kg</td>' +
+        '</tr>';
+    });
+    linhas.push('<tr><td colspan="3">Perda de chapa</td><td class="num">' + fmtMoney(o.perda) + '</td><td></td></tr>');
+    linhas.push('<tr><td colspan="3">Fita de borda</td><td class="num">' + fmtMoney(o.fita) + '</td><td></td></tr>');
+    linhas.push('<tr><td colspan="3">Ferragens</td><td class="num">' + fmtMoney(o.ferragens) + '</td><td></td></tr>');
+    linhas.push('<tr><td colspan="3">Mão de obra</td><td class="num">' + fmtMoney(o.mao_de_obra) + '</td><td></td></tr>');
+    linhas.push('<tr><td colspan="3">Margem</td><td class="num">' + fmtMoney(o.margem) + '</td><td></td></tr>');
+    linhas.push('<tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>' + fmtMoney(o.total) + '</strong></td><td></td></tr>');
+    $('#orcamento-tabela').innerHTML = tabela(['Material', 'Área', 'Preço/m²', 'Custo', 'Peso'], linhas);
+  }
+
+  function renderParametros() {
+    var form = $('#form-regras');
+    if (!form) return;
+    Object.keys(state.regras || {}).forEach(function (chave) {
+      if (form.elements[chave]) form.elements[chave].value = state.regras[chave];
+    });
+  }
+
+  function assinaturaCatalogo() {
+    return (state.catalogo || []).map(function (item) {
+      return [item.id, item.nome, item.espessura, item.preco_m2].join(':');
+    }).join('|');
+  }
+
+  function renderLab() {
+    var assinatura = assinaturaCatalogo();
+    if (!lab.regras || lab.assinatura !== assinatura) {
+      lab.regras = Object.assign({}, REGRAS_PADRAO, state.regras || {});
+      lab.precos = {};
+      (state.catalogo || []).forEach(function (item) {
+        if ((item.tipo || 'Chapa') === 'Chapa') lab.precos[item.id] = Number(item.preco_m2) || 0;
+      });
+      lab.assinatura = assinatura;
+      lab.resultado = (state.derivados && state.derivados.orcamento) || null;
+      lab.materiais = (state.derivados && state.derivados.materiais) || null;
+    }
+
+    var form = $('#form-lab');
+    if (form) {
+      CHAVES_REGRAS.forEach(function (chave) {
+        if (form.elements[chave]) form.elements[chave].value = lab.regras[chave];
+      });
+    }
+    renderLabMateriais();
+    renderLabResultado();
+  }
+
+  function renderLabMateriais() {
+    var chapas = (state.catalogo || []).filter(function (item) {
+      return (item.tipo || 'Chapa') === 'Chapa';
+    });
+    var linhas = chapas.map(function (item) {
+      var valor = Object.prototype.hasOwnProperty.call(lab.precos, item.id) ? lab.precos[item.id] : item.preco_m2;
+      return '<tr>' +
+        '<td>' + esc(item.nome) + '</td>' +
+        '<td class="num">' + fmtNum(item.espessura, 1) + ' mm</td>' +
+        '<td class="num">' + fmtMoney(item.preco_m2) + '/m²</td>' +
+        '<td><input class="lab-price-input" type="number" min="0" step="0.01" data-lab-preco="' + esc(item.id) + '" value="' + (Number(valor) || 0) + '"></td>' +
+        '</tr>';
+    });
+    $('#lab-materiais').innerHTML = tabela(
+      ['Material', 'Espessura', 'Preço atual', 'Preço no cenário (R$/m²)'],
+      linhas
+    );
+  }
+
+  function diffMoney(atual, cenario) {
+    var diferenca = (Number(cenario) || 0) - (Number(atual) || 0);
+    var classe = diferenca > 0 ? 'diff-up' : diferenca < 0 ? 'diff-down' : '';
+    var sinal = diferenca > 0 ? '+' : diferenca < 0 ? '-' : '';
+    return '<span class="' + classe + '">' + sinal + fmtMoney(Math.abs(diferenca)) + '</span>';
+  }
+
+  function renderLabResultado() {
+    var atual = (state.derivados && state.derivados.orcamento) || {};
+    var cenario = lab.resultado;
+    if (!cenario) {
+      $('#lab-metricas').innerHTML = '';
+      $('#lab-resultado').innerHTML = vazio('Calcule um cenário para comparar com o orçamento atual.');
+      return;
+    }
+
+    $('#lab-metricas').innerHTML = cards([
+      ['Total do cenário', fmtMoney(cenario.total), 'atual: ' + fmtMoney(atual.total)],
+      ['Material', fmtMoney(cenario.material), 'perda de ' + fmtNum(cenario.parametros && cenario.parametros.perda_pct, 1) + '%'],
+      ['Mão de obra', fmtMoney(cenario.mao_de_obra), 'sobre o subtotal'],
+      ['Margem', fmtMoney(cenario.margem), 'sobre custo + mão de obra'],
+      ['Área', fmtNum(cenario.area_m2, 3) + ' m²', 'com perda: ' + fmtNum(cenario.area_com_perda_m2, 3) + ' m²'],
+      ['Peso', fmtNum(cenario.peso_kg, 2) + ' kg', 'estimado']
+    ]);
+
+    var linhas = [
+      ['Material', fmtMoney(atual.material), fmtMoney(cenario.material), diffMoney(atual.material, cenario.material)],
+      ['Perda de chapa', fmtMoney(atual.perda), fmtMoney(cenario.perda), diffMoney(atual.perda, cenario.perda)],
+      ['Fita de borda', fmtMoney(atual.fita), fmtMoney(cenario.fita), diffMoney(atual.fita, cenario.fita)],
+      ['Ferragens', fmtMoney(atual.ferragens), fmtMoney(cenario.ferragens), diffMoney(atual.ferragens, cenario.ferragens)],
+      ['Mão de obra', fmtMoney(atual.mao_de_obra), fmtMoney(cenario.mao_de_obra), diffMoney(atual.mao_de_obra, cenario.mao_de_obra)],
+      ['Margem', fmtMoney(atual.margem), fmtMoney(cenario.margem), diffMoney(atual.margem, cenario.margem)],
+      ['Total', '<strong>' + fmtMoney(atual.total) + '</strong>', '<strong>' + fmtMoney(cenario.total) + '</strong>', diffMoney(atual.total, cenario.total)]
+    ];
+    $('#lab-resultado').innerHTML = tabela(
+      ['Item', 'Orçamento atual', 'Cenário', 'Diferença'],
+      linhas.map(function (linha) {
+        return '<tr><td>' + esc(linha[0]) + '</td><td class="num">' + linha[1] + '</td><td class="num">' + linha[2] + '</td><td class="num">' + linha[3] + '</td></tr>';
+      })
+    );
+  }
+
+  function lerCenarioLab() {
+    var form = $('#form-lab');
+    var regras = {};
+    CHAVES_REGRAS.forEach(function (chave) {
+      regras[chave] = form && form.elements[chave] ? Number(form.elements[chave].value) || 0 : 0;
+    });
+    var precos = {};
+    $$('[data-lab-preco]').forEach(function (input) {
+      precos[input.getAttribute('data-lab-preco')] = Number(input.value) || 0;
+    });
+    var catalogo = (state.catalogo || []).map(function (item) {
+      var copia = Object.assign({}, item);
+      if (Object.prototype.hasOwnProperty.call(precos, copia.id)) copia.preco_m2 = precos[copia.id];
+      return copia;
+    });
+    lab.regras = regras;
+    lab.precos = precos;
+    return { catalogo: catalogo, regras: regras };
+  }
+
+  function calcularLaboratorio() {
+    var cenario = lerCenarioLab();
+    if (apiCall('simulate', JSON.stringify(cenario))) {
+      setStatus('Calculando cenário...', 'busy');
+      return;
+    }
+    var resultado = Calc.calcular(state.pecas, cenario.catalogo, cenario.regras);
+    lab.resultado = resultado.orcamento;
+    lab.materiais = resultado.materiais;
+    renderLabResultado();
+    notify('Cenário calculado na prévia.');
+  }
+
+  function aplicarLaboratorio() {
+    if (!window.confirm('Aplicar os preços do cenário ao catálogo e os parâmetros ao orçamento?')) return;
+    var cenario = lerCenarioLab();
+    var mapa = {};
+    cenario.catalogo.forEach(function (item) { mapa[item.id] = item; });
+    state.catalogo = (state.catalogo || []).map(function (item) {
+      return mapa[item.id] || item;
+    });
+    state.regras = cenario.regras;
+    lab.assinatura = '';
+    lab.regras = null;
+    lab.precos = {};
+    persist('Cenário aplicado ao catálogo.');
+  }
+
+  function restaurarLaboratorio() {
+    lab.assinatura = '';
+    lab.regras = null;
+    lab.precos = {};
+    lab.resultado = null;
+    lab.materiais = null;
+    renderLab();
+    notify('Valores atuais restaurados no laboratório.');
+  }
+
+  function receive(data) {
+    if (!data || typeof data !== 'object') return;
+    state.schema_version = data.schema_version || state.schema_version;
+    state.catalogo = Array.isArray(data.catalogo) ? data.catalogo : [];
+    state.pecas = Array.isArray(data.pecas) ? data.pecas : [];
+    state.biblioteca = Array.isArray(data.biblioteca) ? data.biblioteca : [];
+    state.regras = data.regras && typeof data.regras === 'object' ? data.regras : {};
+    state.modelo = data.modelo && typeof data.modelo === 'object' ? data.modelo : state.modelo;
+    state.selecao = data.selecao && typeof data.selecao === 'object' ? data.selecao : selecaoVazia();
+    state.derivados = data.derivados && typeof data.derivados === 'object' ? data.derivados : state.derivados;
+    state.versao = data.versao || state.versao;
+    renderAll();
+    if (data.mensagem) notify(data.mensagem);
+    if (data.modelo && data.modelo.erro) {
+      setStatus('Erro na leitura', 'error');
+    } else {
+      setStatus('Pronto', '');
+    }
+  }
+
+  function calcularLocal() {
+    return Calc.calcular(state.pecas, state.catalogo, state.regras);
+  }
+
+  function persist(mensagem) {
+    var payload = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras };
+    if (apiCall('save_state', JSON.stringify(payload))) {
+      setStatus('Salvando...', 'busy');
+    } else {
+      state.derivados = calcularLocal();
+      renderAll();
+      setStatus('Prévia local', '');
+    }
+    if (mensagem) notify(mensagem);
+  }
+
+  function opcoesLeitura() {
+    return {
+      incluir_aninhados: $('#opt-aninhados').checked,
+      somente_visiveis: $('#opt-visiveis').checked,
+      profundidade_maxima: Number($('#opt-profundidade').value) || 6,
+      espessura_maxima_placa: Number($('#opt-espessura').value) || 50
+    };
+  }
+
+  function scanModel() {
+    if (!apiCall('scan_model', JSON.stringify(opcoesLeitura()))) {
+      notify('A leitura do modelo só funciona dentro do SketchUp.');
+      return;
+    }
+    setStatus('Lendo modelo...', 'busy');
+  }
+
+  function scanSelection() {
+    if (!apiCall('scan_selection', JSON.stringify(opcoesLeitura()))) {
+      notify('A verificação da seleção só funciona dentro do SketchUp.');
+      return;
+    }
+    setStatus('Verificando seleção...', 'busy');
+  }
+
+  function addModelParts() {
+    if (!apiCall('add_model_parts', JSON.stringify({ substituir: true }))) {
+      notify('Disponível dentro do SketchUp, após ler o modelo.');
+      return;
+    }
+    setStatus('Importando peças...', 'busy');
+  }
+
+  function addSelectionParts() {
+    if (!apiCall('add_selection_parts', JSON.stringify({ substituir: false }))) {
+      notify('Disponível dentro do SketchUp, após verificar a seleção.');
+      return;
+    }
+    setStatus('Importando seleção...', 'busy');
+  }
+
+  function baixar(nome, conteudo, tipo) {
+    var blob = new Blob([conteudo], { type: tipo || 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = nome;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () {
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }, 500);
+  }
+
+  function exportCsv(tipo) {
+    if (apiCall('export_csv', JSON.stringify({ tipo: tipo }))) {
+      setStatus('Exportando...', 'busy');
+      return;
+    }
+    var conteudo = tipo === 'corte'
+      ? Calc.csvCorte(state.derivados)
+      : tipo === 'materiais'
+        ? Calc.csvMateriais(state.derivados)
+        : Calc.csvOrcamento(state.derivados);
+    var nome = tipo === 'corte' ? 'lista-de-corte.csv' : tipo === 'materiais' ? 'lista-de-materiais.csv' : 'orcamento.csv';
+    baixar(nome, conteudo);
+    notify('CSV baixado pelo navegador.');
+  }
+
+  function exportJson() {
+    if (apiCall('export_json')) return;
+    baixar('marcenaria-dados.json', JSON.stringify({ catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras }, null, 2), 'application/json');
+    notify('JSON baixado pelo navegador.');
+  }
+
+  function importJson() {
+    if (apiCall('import_json')) return;
+    notify('A importação de JSON está disponível dentro do SketchUp.');
+  }
+
+  function resetState() {
+    if (!window.confirm('Restaurar catálogo, peças, biblioteca e parâmetros para o padrão? Esta ação substitui os dados locais.')) return;
+    if (apiCall('reset_state')) {
+      setStatus('Restaurando...', 'busy');
+      return;
+    }
+    state.catalogo = CATALOGO_PADRAO.slice();
+    state.pecas = [];
+    state.biblioteca = [];
+    state.regras = Object.assign({}, REGRAS_PADRAO);
+    state.selecao = selecaoVazia();
+    state.derivados = calcularLocal();
+    renderAll();
+    notify('Padrões restaurados na prévia.');
+  }
+
+  function closestAttr(elemento, atributo) {
+    var atual = elemento;
+    while (atual && atual !== document) {
+      if (atual.hasAttribute && atual.hasAttribute(atributo)) return atual;
+      atual = atual.parentNode;
+    }
+    return null;
+  }
+
+  function normalizarTexto(valor) {
+    return Calc.normalizar(valor);
+  }
+
+  function mesmaPecaBiblioteca(a, b) {
+    return normalizarTexto(a.nome) === normalizarTexto(b.nome) &&
+      String(a.material_id || '') === String(b.material_id || '') &&
+      Number(a.comprimento) === Number(b.comprimento) &&
+      Number(a.largura) === Number(b.largura) &&
+      Number(a.espessura) === Number(b.espessura) &&
+      String(a.fita_modo || '4') === String(b.fita_modo || '4');
+  }
+
+  function adicionarNaBiblioteca(peca) {
+    var existente = null;
+    (state.biblioteca || []).forEach(function (item) {
+      if (!existente && mesmaPecaBiblioteca(item, peca)) existente = item;
+    });
+    if (existente) {
+      existente.quantidade = Math.min(9999, (Number(existente.quantidade) || 1) + (Number(peca.quantidade) || 1));
+    } else {
+      state.biblioteca.push(peca);
+    }
+  }
+
+  function init() {
+    $$('#tabs button').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        $$('#tabs button').forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        $$('.tab-panel').forEach(function (painel) { painel.classList.remove('active'); });
+        botao.classList.add('active');
+        botao.setAttribute('aria-selected', 'true');
+        var painel = $('#tab-' + botao.getAttribute('data-tab'));
+        if (painel) painel.classList.add('active');
+      });
+    });
+
+    $$('#modelo-visao button').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        ui.modeloVisao = botao.getAttribute('data-visao') === 'lista' ? 'lista' : 'arvore';
+        renderModelo();
+      });
+    });
+    $('#btn-expandir-grupos').addEventListener('click', function () {
+      (state.modelo.grupos || []).forEach(function (grupo) { ui.gruposAbertos[grupo.id] = true; });
+      renderModelo();
+    });
+    $('#btn-recolher-grupos').addEventListener('click', function () {
+      ui.gruposAbertos = {};
+      renderModelo();
+    });
+    $('#modelo-tabela').addEventListener('click', function (evento) {
+      var alvo = closestAttr(evento.target, 'data-toggle-grupo');
+      if (!alvo) return;
+      var id = alvo.getAttribute('data-toggle-grupo');
+      if (ui.gruposAbertos[id]) delete ui.gruposAbertos[id]; else ui.gruposAbertos[id] = true;
+      renderModelo();
+    });
+
+    $('#btn-scan').addEventListener('click', scanModel);
+    $('#btn-open-skp').addEventListener('click', function () {
+      if (!apiCall('import_file')) notify('Disponível dentro do SketchUp.');
+    });
+    $('#btn-add-model').addEventListener('click', addModelParts);
+    $('#btn-add-model-2').addEventListener('click', addModelParts);
+    $('#btn-scan-selection').addEventListener('click', scanSelection);
+    $('#btn-add-selection').addEventListener('click', addSelectionParts);
+    $('#btn-export-corte').addEventListener('click', function () { exportCsv('corte'); });
+    $('#btn-export-materiais').addEventListener('click', function () { exportCsv('materiais'); });
+    $('#btn-export-orcamento').addEventListener('click', function () { exportCsv('orcamento'); });
+    $('#btn-export-json').addEventListener('click', exportJson);
+    $('#btn-import-json').addEventListener('click', importJson);
+    $('#btn-reset').addEventListener('click', resetState);
+    $('#btn-clear-parts').addEventListener('click', function () {
+      if (!window.confirm('Remover todas as peças da lista?')) return;
+      state.pecas = [];
+      persist('Peças removidas.');
+    });
+
+    $('#btn-lab-calcular').addEventListener('click', calcularLaboratorio);
+    $('#btn-lab-aplicar').addEventListener('click', aplicarLaboratorio);
+    $('#btn-lab-restaurar').addEventListener('click', restaurarLaboratorio);
+
+    $('#form-catalogo').addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var form = evento.currentTarget;
+      var dados = new FormData(form);
+      var nome = String(dados.get('nome') || '').trim();
+      if (!nome) return;
+      state.catalogo.push({
+        id: 'cat-' + Date.now(),
+        nome: nome,
+        tipo: dados.get('tipo') || 'Chapa',
+        espessura: Number(dados.get('espessura')) || 0,
+        preco_m2: Number(dados.get('preco_m2')) || 0,
+        unidade: dados.get('unidade') || 'm2',
+        preco_unitario: Number(dados.get('preco_unitario')) || 0,
+        densidade_kg_m3: Number(dados.get('densidade_kg_m3')) || 700
+      });
+      form.reset();
+      persist('Material adicionado.');
+    });
+
+    $('#form-peca').addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var form = evento.currentTarget;
+      var dados = new FormData(form);
+      var peca = {
+        id: 'peca-' + Date.now(),
+        nome: String(dados.get('nome') || '').trim(),
+        material_id: String(dados.get('material_id') || ''),
+        comprimento: Number(dados.get('comprimento')) || 0,
+        largura: Number(dados.get('largura')) || 0,
+        espessura: Number(dados.get('espessura')) || 0,
+        quantidade: Number(dados.get('quantidade')) || 1,
+        fita_modo: dados.get('fita_modo') || '4',
+        observacao: String(dados.get('observacao') || ''),
+        origem: 'Manual',
+        tipo: 'placa'
+      };
+      if (!peca.nome || !(peca.comprimento > 0 && peca.largura > 0 && peca.espessura > 0)) {
+        notify('Informe nome e medidas maiores que zero.');
+        return;
+      }
+      state.pecas.push(peca);
+      form.reset();
+      persist('Peça adicionada.');
+    });
+
+    $('#form-biblioteca').addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var form = evento.currentTarget;
+      var dados = new FormData(form);
+      var peca = {
+        id: 'bib-' + Date.now(),
+        nome: String(dados.get('nome') || '').trim(),
+        material_id: String(dados.get('material_id') || ''),
+        comprimento: Number(dados.get('comprimento')) || 0,
+        largura: Number(dados.get('largura')) || 0,
+        espessura: Number(dados.get('espessura')) || 0,
+        quantidade: Number(dados.get('quantidade')) || 1,
+        fita_modo: dados.get('fita_modo') || '4',
+        origem: 'Biblioteca',
+        tipo: 'placa'
+      };
+      if (!peca.nome || !(peca.comprimento > 0 && peca.largura > 0 && peca.espessura > 0)) {
+        notify('Informe nome e medidas maiores que zero.');
+        return;
+      }
+      adicionarNaBiblioteca(peca);
+      form.reset();
+      persist('Peça salva na biblioteca.');
+    });
+
+    $('#form-regras').addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      var dados = new FormData(evento.currentTarget);
+      CHAVES_REGRAS.forEach(function (chave) {
+        state.regras[chave] = Number(dados.get(chave)) || 0;
+      });
+      persist('Parâmetros de custo salvos.');
+    });
+
+    $('#form-lab').addEventListener('input', function (evento) {
+      var nome = evento.target.name;
+      if (nome && CHAVES_REGRAS.indexOf(nome) >= 0) {
+        lab.regras = lab.regras || {};
+        lab.regras[nome] = Number(evento.target.value) || 0;
+      }
+    });
+
+    $('#lab-materiais').addEventListener('input', function (evento) {
+      var alvo = closestAttr(evento.target, 'data-lab-preco');
+      if (!alvo) return;
+      lab.precos[alvo.getAttribute('data-lab-preco')] = Number(alvo.value) || 0;
+    });
+
+    document.addEventListener('click', function (evento) {
+      var removerCatalogo = closestAttr(evento.target, 'data-remove-catalogo');
+      if (removerCatalogo) {
+        var idCatalogo = removerCatalogo.getAttribute('data-remove-catalogo');
+        state.catalogo = state.catalogo.filter(function (item) { return String(item.id) !== idCatalogo; });
+        persist('Material removido.');
+        return;
+      }
+      var removerPeca = closestAttr(evento.target, 'data-remove-peca');
+      if (removerPeca) {
+        var idPeca = removerPeca.getAttribute('data-remove-peca');
+        state.pecas = state.pecas.filter(function (item) { return String(item.id) !== idPeca; });
+        persist('Peça removida.');
+        return;
+      }
+      var removerBiblioteca = closestAttr(evento.target, 'data-remove-biblioteca');
+      if (removerBiblioteca) {
+        var idBiblioteca = removerBiblioteca.getAttribute('data-remove-biblioteca');
+        state.biblioteca = (state.biblioteca || []).filter(function (item) { return String(item.id) !== idBiblioteca; });
+        persist('Peça removida da biblioteca.');
+        return;
+      }
+      var adicionarBiblioteca = closestAttr(evento.target, 'data-add-biblioteca');
+      if (adicionarBiblioteca) {
+        var idAdicionar = adicionarBiblioteca.getAttribute('data-add-biblioteca');
+        var item = (state.biblioteca || []).filter(function (p) { return String(p.id) === idAdicionar; })[0];
+        if (!item) return;
+        state.pecas.push(Object.assign({}, item, { id: 'peca-bib-' + Date.now(), origem: 'Biblioteca' }));
+        persist('Peça da biblioteca adicionada à lista.');
+      }
+    });
+
+    document.addEventListener('change', function (evento) {
+      var quantidade = closestAttr(evento.target, 'data-qty');
+      if (quantidade) {
+        var id = quantidade.getAttribute('data-qty');
+        var valor = Math.max(1, Math.min(9999, Number(evento.target.value) || 1));
+        state.pecas.forEach(function (item) { if (String(item.id) === id) item.quantidade = valor; });
+        persist();
+        return;
+      }
+      var fita = closestAttr(evento.target, 'data-fita');
+      if (fita) {
+        var idFita = fita.getAttribute('data-fita');
+        state.pecas.forEach(function (item) { if (String(item.id) === idFita) item.fita_modo = evento.target.value; });
+        persist();
+      }
+    });
+
+    window.Marcenaria = {
+      receive: receive,
+      notify: notify,
+      simulation: function (data) {
+        if (!data) return;
+        lab.resultado = data.orcamento || null;
+        lab.materiais = data.materiais || null;
+        renderLabResultado();
+        setStatus('Pronto', '');
+        notify('Cenário calculado.');
+      }
+    };
+
+    if (api && typeof api.ready === 'function') {
+      api.ready();
+    } else {
+      state.catalogo = CATALOGO_PADRAO.slice();
+      state.regras = Object.assign({}, REGRAS_PADRAO);
+      state.derivados = calcularLocal();
+      state.versao = 'prévia';
+      renderAll();
+      setStatus('Prévia no navegador', '');
+      notify('Prévia no navegador. Abra a extensão dentro do SketchUp para ler o modelo.');
+    }
+  }
+
+  init();
+})();
+
+  </script>
+</body>
+</html>

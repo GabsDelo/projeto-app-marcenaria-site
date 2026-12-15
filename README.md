@@ -1,6 +1,11 @@
-# Site de apresentação — POAM (nome provisório)
+# Site institucional e ferramenta web — POAM (nome provisório)
 
-Site estático e responsivo para apresentar a extensão independente do SketchUp e a plataforma web MarcenariaPRO em desenvolvimento. Esta cópia pública serve apenas para demonstração e distribuição do pacote instalável `.rbz`; não contém o código-fonte do app ou do plugin.
+Esta cópia pública reúne duas áreas estáticas e responsivas, publicadas juntas pelo GitHub Pages:
+
+- **Site institucional (`index.html`)**: apresenta o projeto, o plugin de SketchUp, os downloads e os canais de contato. O botão **Abrir ferramenta web** leva para `web/`.
+- **Ferramenta web (`web/index.html`)**: ambiente de uso prático com as ferramentas do plugin no navegador — catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Os dados ficam salvos no `localStorage` do navegador e podem ser exportados/importados em JSON. A leitura de modelos `.skp` e a verificação da seleção continuam exclusivas da extensão do SketchUp.
+
+Esta cópia pública serve para demonstração e distribuição do pacote instalável `.rbz`; não contém o código-fonte do app ou do plugin.
 
 ## Testar localmente
 
@@ -10,20 +15,20 @@ Abra `index.html` no navegador ou rode um servidor estático a partir desta past
 python -m http.server 5500
 ```
 
-Depois acesse `http://localhost:5500`.
+Depois acesse `http://localhost:5500` (site institucional) e `http://localhost:5500/web/` (ferramenta web).
 
 ## Configurar antes de publicar
 
-Edite `site-config.js` e preencha `email`, `youtubeUrl`, `instagramUrl` e `discordUrl` com os canais oficiais. `appUrl` deve receber a URL publicada da plataforma quando ela existir. Para testar o protótipo local, use temporariamente `http://localhost:5173`; não publique um link `localhost`, pois ele apontaria para o computador de cada visitante. `repositoryUrl` leva ao repositório público desta demonstração; o código-fonte completo da plataforma e do plugin não está publicado.
+Edite `site-config.js` e preencha `email`, `youtubeUrl`, `instagramUrl` e `discordUrl` com os canais oficiais. `appUrl` já aponta para `web/`, o caminho relativo da ferramenta web publicada junto com o site; mantenha o link relativo para funcionar em qualquer domínio ou subpasta, ou troque por uma URL absoluta se a ferramenta web for publicada separadamente. Não use `localhost` em produção. `repositoryUrl` leva ao repositório público desta demonstração; o código-fonte completo continua no repositório privado do projeto principal.
 
 O nome POAM aparece como provisório e pode ser alterado no título, cabeçalho e rodapé do `index.html` após a decisão da marca.
 
 ## Download
 
-O pacote `plugin-marcenaria-sketchup-0.4.0.rbz` é a distribuição pública do artefato 0.4.0. Ao gerar uma versão nova do plugin, atualize também o pacote e a versão exibida na página.
+O pacote `plugin-marcenaria-sketchup-0.5.0.rbz` é a distribuição pública do artefato 0.5.0. Ao gerar uma versão nova do plugin, atualize também o pacote, o nome do arquivo no `index.html` e o link de download.
 
 ## Conteúdo e limites
 
-As descrições do plugin refletem o README da extensão: leitura e verificação de placas, biblioteca local, listas de corte e materiais, estimativa de custos e exportação CSV/JSON. A página informa que não há otimização de chapas e que a estimativa precisa de validação profissional. A plataforma web é identificada como protótipo em desenvolvimento.
+As descrições do plugin refletem o README da extensão: leitura e verificação de placas, árvore expansível de grupos/componentes, biblioteca local, listas de corte e materiais, estimativa de custos e exportação CSV/JSON. A página informa que não há otimização de chapas e que a estimativa precisa de validação profissional. A ferramenta web é identificada como uso prático no navegador, com dados locais e leitura de `.skp` restrita à extensão do SketchUp.
 
 Links sociais e e-mail ficam sem destino até que os endereços oficiais sejam preenchidos em `site-config.js`; nenhum contato fictício é incluído.
