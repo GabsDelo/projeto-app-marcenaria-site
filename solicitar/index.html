@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121b18" />
+    <meta name="description" content="Solicite acesso ao plugin de marcenaria para SketchUp. O plugin está em desenvolvimento e é enviado por e-mail após a confirmação do cadastro e das condições de pagamento. Preencha o pré-cadastro." />
+    <link rel="icon" href="data:," />
+    <title>Solicitar acesso ao plugin — POAM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../config.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="../site-config.js"></script>
+    <script src="solicitar.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="../" aria-label="POAM — site do projeto">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">POAM<span class="brand-dot">.</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">
+          <span></span><span></span>
+        </button>
+        <nav id="main-nav" class="main-nav" aria-label="Navegação principal">
+          <a href="../#plugin">Plugin</a>
+          <a href="../#plataforma">Ferramenta web</a>
+          <a href="../#documentos">Documentos</a>
+          <a href="../#faq">Perguntas</a>
+          <a href="../#contato">Contato</a>
+          <a class="nav-cta" href="../web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="access-hero">
+        <div class="container access-hero-grid">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> ACESSO AO PLUGIN · EM DESENVOLVIMENTO</p>
+            <h1>Solicite seu acesso.<br /><em>Receba por e-mail.</em></h1>
+            <p class="access-lede">O plugin de marcenaria para SketchUp não é distribuído por download direto no site. Preencha o pré-cadastro abaixo e envie a solicitação para o e-mail oficial. O pagamento, a licença e o envio do arquivo <code>.rbz</code> são combinados por e-mail antes da liberação.</p>
+            <div class="access-badges">
+              <span><i class="status-pulse"></i> Plugin em desenvolvimento</span>
+              <span>V0.7.0 · acesso antecipado</span>
+              <span>Envio por e-mail</span>
+              <span>SketchUp 2026 · Windows</span>
+            </div>
+          </div>
+          <aside class="access-summary" aria-label="Como funciona a solicitação">
+            <p class="summary-eyebrow">COMO FUNCIONA</p>
+            <ol>
+              <li><span>01</span><div><b>Preencha o pré-cadastro</b><small>Nome, e-mail, perfil de uso e preferência de pagamento.</small></div></li>
+              <li><span>02</span><div><b>Envie a solicitação</b><small>Seu aplicativo de e-mail abre com a mensagem pronta para o endereço oficial.</small></div></li>
+              <li><span>03</span><div><b>Combine o pagamento</b><small>As condições, o valor e a forma de pagamento são confirmados por e-mail.</small></div></li>
+              <li><span>04</span><div><b>Receba o plugin</b><small>Após a confirmação, o RBZ e as instruções de instalação são enviados por e-mail.</small></div></li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="access-section">
+        <div class="container access-grid">
+          <div class="access-form-card">
+            <p class="eyebrow"><span class="eyebrow-line"></span> PRÉ-CADASTRO</p>
+            <h2>Solicitar o plugin</h2>
+            <p class="access-form-intro">Os campos abaixo montam uma mensagem de solicitação. O site não envia nem armazena os dados: a mensagem é aberta no seu aplicativo de e-mail para você revisar e enviar.</p>
+
+            <form id="access-form" action="#" method="post">
+              <div class="field-row">
+                <label class="field">
+                  <span>Nome completo *</span>
+                  <input type="text" name="nome" autocomplete="name" required maxlength="120" />
+                </label>
+                <label class="field">
+                  <span>E-mail *</span>
+                  <input type="email" name="email" autocomplete="email" required maxlength="160" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>WhatsApp / telefone (opcional)</span>
+                  <input type="tel" name="telefone" autocomplete="tel" maxlength="40" />
+                </label>
+                <label class="field">
+                  <span>Perfil de uso *</span>
+                  <select name="perfil" required>
+                    <option value="">Selecione</option>
+                    <option>Marcenaria / empresa</option>
+                    <option>Profissional autônomo</option>
+                    <option>Arquiteto(a) / designer</option>
+                    <option>Estudante / pesquisa</option>
+                    <option>Outro</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Como usa o SketchUp? *</span>
+                  <select name="sketchup" required>
+                    <option value="">Selecione</option>
+                    <option>Uso o SketchUp 2026</option>
+                    <option>Uso outra versão do SketchUp</option>
+                    <option>Ainda não uso, quero começar</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Preferência de pagamento (a combinar)</span>
+                  <select name="pagamento">
+                    <option>A combinar por e-mail</option>
+                    <option>Pix</option>
+                    <option>Transferência bancária</option>
+                    <option>Cartão</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Conte um pouco sobre seu uso (opcional)</span>
+                <textarea name="mensagem" rows="4" maxlength="1200" placeholder="Tipo de móveis, volume de projetos, dúvidas sobre o plugin..."></textarea>
+              </label>
+
+              <label class="consent">
+                <input type="checkbox" name="consentimento" required />
+                <span>Autorizo que os dados que eu enviar por e-mail sejam usados apenas para responder a esta solicitação e combinar o acesso ao plugin. *</span>
+              </label>
+
+              <button class="button button-primary access-submit" type="submit">Preparar solicitação por e-mail <span aria-hidden="true">↗</span></button>
+              <p class="form-note">Ao clicar, o seu aplicativo de e-mail será aberto com a mensagem pronta. Revise e envie. Nenhuma cobrança é feita nesta página.</p>
+              <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <div id="access-fallback" class="access-fallback" hidden>
+              <h3>Se o aplicativo de e-mail não abrir</h3>
+              <p>Copie a solicitação abaixo e envie para <a href="mailto:Delorenzo01@outlook.com" data-contact-email>Delorenzo01@outlook.com</a>. Você também pode abrir a mensagem pronta pelo botão.</p>
+              <pre id="access-preview"></pre>
+              <div class="fallback-actions">
+                <button id="copy-request" class="button button-dark" type="button">Copiar solicitação</button>
+                <a id="mail-request" class="button button-outline" href="mailto:Delorenzo01@outlook.com">Abrir no aplicativo de e-mail</a>
+              </div>
+            </div>
+          </div>
+
+          <aside class="access-side">
+            <section class="access-side-card">
+              <p class="eyebrow"><span class="eyebrow-line"></span> PAGAMENTO E LICENÇA</p>
+              <h2>Compra combinada<br /><em>por e-mail.</em></h2>
+              <p>O plugin está em desenvolvimento e será liberado em acesso antecipado. O valor, a forma de pagamento e as condições de uso são apresentados por e-mail antes da compra. Não há checkout automático nesta página.</p>
+              <ul class="access-list">
+                <li>Sem cobrança automática ou cartão armazenado neste site.</li>
+                <li>Pagamento e licença confirmados individualmente.</li>
+                <li>Envio do arquivo e das instruções após a confirmação.</li>
+              </ul>
+            </section>
+
+            <section class="access-side-card access-side-contact">
+              <p class="eyebrow"><span class="eyebrow-line"></span> CONTATO DIRETO</p>
+              <h2>Prefere falar<br /><em>primeiro?</em></h2>
+              <p>Envie suas dúvidas para o e-mail oficial. Respondemos com as condições de acesso e os próximos passos.</p>
+              <a class="contact-email" href="mailto:Delorenzo01@outlook.com" data-contact-email>Delorenzo01@outlook.com <span aria-hidden="true">↗</span></a>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="access-faq-section">
+        <div class="container access-faq-grid">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> DÚVIDAS SOBRE O ACESSO</p>
+            <h2>Antes de<br /><em>solicitar.</em></h2>
+            <p class="access-faq-lede">O plugin ainda está em desenvolvimento. As condições abaixo valem para o acesso antecipado.</p>
+          </div>
+          <div class="access-faq">
+            <details>
+              <summary>Por que o plugin não tem download direto?<span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>O plugin está em desenvolvimento e será distribuído de forma controlada, por e-mail, após a confirmação do cadastro e das condições de pagamento. Assim é possível acompanhar cada instalação e receber retorno sobre o uso.</p>
+            </details>
+            <details>
+              <summary>Como o pagamento é feito?<span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>O valor e a forma de pagamento são combinados por e-mail antes do envio. A página não processa pagamentos e não solicita dados de cartão. As opções disponíveis serão informadas no contato.</p>
+            </details>
+            <details>
+              <summary>O que recebo depois da confirmação?<span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>Você recebe por e-mail o arquivo <code>.rbz</code> compatível com o SketchUp 2026 no Windows, as instruções de instalação e as orientações de uso. O manual também está disponível no site.</p>
+            </details>
+            <details>
+              <summary>Meus dados ficam salvos neste site?<span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>Não. O formulário apenas monta uma mensagem no seu aplicativo de e-mail. Nenhum dado é enviado ou armazenado pelo site. O contato e os dados enviados por e-mail são usados apenas para responder à solicitação.</p>
+            </details>
+            <details>
+              <summary>Posso usar a ferramenta web sem comprar o plugin?<span class="faq-plus" aria-hidden="true"></span></summary>
+              <p>Sim. A <a href="../web/">ferramenta web</a> continua disponível no navegador, com catálogo, peças, listas, orçamento, laboratório e visualizador 3D. A leitura do modelo aberto e a verificação da seleção são recursos da extensão do SketchUp.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <a class="brand footer-brand" href="../" aria-label="POAM — site do projeto"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">POAM<span class="brand-dot">.</span></span></a>
+        <p>Ferramentas para aproximar arquitetura, design de móveis e marcenaria.</p>
+        <a class="back-top" href="#conteudo">Voltar ao início ↑</a>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year"></span> POAM · nome provisório</span>
+        <span>Plugin em desenvolvimento · envio por e-mail</span>
+        <span><a href="../">Site</a> · <a href="../web/">Ferramenta web</a> · <a href="../manual/">Manual</a> · <a href="../#contato">Contato</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

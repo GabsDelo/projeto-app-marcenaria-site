@@ -2,12 +2,12 @@
 
 Esta cópia pública reúne o site do projeto e seus recursos estáticos, publicados juntos pelo GitHub Pages:
 
-- **Site institucional (`index.html`)**: apresenta o projeto, o plugin de SketchUp, os downloads, a seção **Documentos** e os canais de contato. O botão **Abrir ferramenta web** leva para `web/`.
+- **Site institucional (`index.html`)**: apresenta o projeto, o plugin de SketchUp, a solicitação de acesso, a seção **Documentos** e os canais de contato. O botão **Abrir ferramenta web** leva para `web/`.
 - **Ferramenta web (`web/index.html`)**: ambiente de uso prático com as ferramentas do plugin no navegador — catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Importa o modelo JSON exportado pelo plugin (`poam-modelo` v1), exibe as peças e grupos em um visualizador 3D online (WebGL com alternativa automática em Canvas 2D) e preenche automaticamente a aba **Peças**. Também importa diretamente arquivos `.skp`, `.dxf` (ASCII), `.obj`, `.stl` (ASCII ou binário), `.gltf` e `.glb` para visualização em 3D, com modos sólido e aramado; `.dwg` e `.cad` exibem orientação para exportar em DXF. Os dados e o modelo importado ficam salvos no `localStorage` do navegador e podem ser exportados/importados em JSON. A importação direta serve para conferência visual e não classifica placas nem preenche a lista de peças; a leitura do modelo aberto e a verificação da seleção continuam exclusivas da extensão do SketchUp. A leitura de `.skp` no navegador usa o OpenSKP 1.9.0 vendorizado em `web/vendor/` (licença MIT em `web/vendor/LICENSE-openskp.txt`), sem CDN.
 - **Manual web (`manual/index.html`)**: manual de uso completo, com sumário, tabelas, checklist e links para as versões em PDF e DOCX.
 - **Documentos (`docs/`)**: artigo científico em formato ABNT (`artigo-plugin-sketchup-abnt.pdf` e `.docx`) e manual de uso (`manual-de-uso.pdf` e `.docx`).
 
-Esta cópia pública serve para demonstração e distribuição do pacote instalável `.rbz`; não contém o código-fonte do app ou do plugin.
+Esta cópia pública serve para demonstração. O plugin está em desenvolvimento e não há download direto do `.rbz` no site. A página [`solicitar/`](https://gabsdelo.github.io/projeto-app-marcenaria-site/solicitar/) prepara um e-mail no aplicativo do visitante; ele revisa e envia a solicitação manualmente. Disponibilidade, valor, pagamento e licença são combinados por e-mail; após o pagamento acordado, o plugin e as instruções são enviados por e-mail. O site é 100% estático, sem checkout, backend, coleta ou armazenamento de cadastros. O repositório público não contém o código-fonte do app ou do plugin.
 
 ## Testar localmente
 
@@ -25,9 +25,9 @@ Edite `site-config.js` para manter os canais oficiais. O `email` já está confi
 
 O nome POAM aparece como provisório e pode ser alterado no título, cabeçalho e rodapé do `index.html` após a decisão da marca.
 
-## Download e documentação
+## Solicitação e documentação
 
-O pacote `plugin-marcenaria-sketchup-0.7.0.rbz` é a distribuição pública do artefato 0.7.0. Ao gerar uma versão nova do plugin, atualize também o pacote, o nome do arquivo e a versão no `index.html`.
+O plugin permanece em desenvolvimento. Não publique arquivos `.rbz` no GitHub Pages nem mantenha links de download direto no site. O acesso deve ser solicitado pela página e combinado por e-mail. O site não processa pagamentos; o valor e as condições são informados antes da compra.
 
 Os documentos ficam em `docs/` (artigo em ABNT e manual de uso, em PDF e DOCX) e o manual também pode ser lido online em `manual/`. O manual em PDF/DOCX e o artigo são gerados no repositório principal do projeto e copiados para esta cópia pública.
 

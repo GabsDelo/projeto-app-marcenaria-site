@@ -1,0 +1,429 @@
+/* Página de solicitação de acesso ao plugin — complementa styles.css */
+.access-hero {
+  background: var(--deep);
+  color: #fff;
+  padding: 72px 0 84px;
+  position: relative;
+  overflow: hidden;
+}
+.access-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(180, 202, 171, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(180, 202, 171, 0.08) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  pointer-events: none;
+}
+.access-hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 58px;
+  align-items: center;
+  position: relative;
+}
+.access-hero .eyebrow {
+  color: #c5cec6;
+  margin-bottom: 18px;
+}
+.access-hero h1 {
+  font: 600 clamp(42px, 5.2vw, 64px)/1.08 var(--display);
+  letter-spacing: -3px;
+  margin: 0 0 20px;
+}
+.access-hero h1 em {
+  font-style: normal;
+  color: var(--lime);
+}
+.access-lede {
+  max-width: 590px;
+  color: #b9c0bb;
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 0 0 24px;
+}
+.access-lede code {
+  font-family: Consolas, monospace;
+  font-size: 0.9em;
+  color: #e4efc8;
+  background: rgba(209, 241, 106, 0.08);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.access-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.access-badges span {
+  border: 1px solid #35443d;
+  padding: 8px 11px;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: #c8d2c9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.access-summary {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 28px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
+}
+.summary-eyebrow {
+  font: 600 8px monospace;
+  letter-spacing: 1.4px;
+  color: #7d9e38;
+  margin: 0 0 16px;
+}
+.access-summary ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.access-summary li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid #d9dbd2;
+}
+.access-summary li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.access-summary li:last-child {
+  padding-bottom: 0;
+}
+.access-summary li > span {
+  font: 600 10px monospace;
+  color: #7d9e38;
+  padding-top: 2px;
+}
+.access-summary b {
+  display: block;
+  font: 700 13px var(--display);
+  margin-bottom: 2px;
+}
+.access-summary small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.65;
+  color: #68716a;
+}
+.access-section {
+  background: var(--paper);
+  padding: 78px 0 90px;
+}
+.access-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 28px;
+  align-items: start;
+}
+.access-form-card {
+  background: #fff;
+  border: 1px solid #e0e1da;
+  padding: 32px;
+}
+.access-form-card .eyebrow {
+  margin-bottom: 15px;
+}
+.access-form-card h2 {
+  font: 600 34px/1.15 var(--display);
+  letter-spacing: -1.4px;
+  margin: 0 0 12px;
+}
+.access-form-card h2 em {
+  color: #779637;
+  font-style: normal;
+}
+.access-form-intro {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #68716a;
+  margin: 0 0 24px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+.field > span {
+  display: block;
+  font: 700 11px var(--sans);
+  margin-bottom: 6px;
+  color: #3d4a41;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1px solid #d5d9ce;
+  background: #fbfcf8;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 11px 12px;
+  border-radius: 3px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #8aa54d;
+  box-shadow: 0 0 0 3px rgba(138, 165, 77, 0.14);
+  background: #fff;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 6px 0 20px;
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: #657067;
+}
+.consent input {
+  margin-top: 2px;
+  accent-color: #779637;
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.access-submit {
+  width: 100%;
+  justify-content: space-between;
+}
+.form-note {
+  font-size: 9.5px;
+  line-height: 1.7;
+  color: #8a9389;
+  margin: 12px 0 0;
+}
+.form-status {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #5e7a1f;
+  min-height: 1.2em;
+  margin: 10px 0 0;
+}
+.access-fallback {
+  margin-top: 24px;
+  border: 1px solid #cfd9bd;
+  background: #f1f5e8;
+  padding: 20px;
+}
+.access-fallback h3 {
+  font: 700 16px var(--display);
+  margin: 0 0 6px;
+}
+.access-fallback p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #5f6a61;
+  margin: 0 0 12px;
+}
+.access-fallback p a {
+  color: #5e7a1f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.access-fallback pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fff;
+  border: 1px solid #dfe5d3;
+  padding: 12px;
+  font: 11px/1.6 Consolas, monospace;
+  color: #334238;
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+}
+.fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+.fallback-actions .button {
+  min-height: 40px;
+  font-size: 10px;
+  padding: 0 13px;
+  gap: 10px;
+}
+.access-side {
+  display: grid;
+  gap: 18px;
+}
+.access-side-card {
+  background: #e9eadf;
+  border: 1px solid #d9dbd0;
+  padding: 26px;
+}
+.access-side-card .eyebrow {
+  margin-bottom: 14px;
+}
+.access-side-card h2 {
+  font: 600 28px/1.15 var(--display);
+  letter-spacing: -1.1px;
+  margin: 0 0 14px;
+}
+.access-side-card h2 em {
+  font-style: normal;
+  color: #779637;
+}
+.access-side-card p {
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #626d64;
+  margin: 0 0 14px;
+}
+.access-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.access-list li {
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: #5f6a61;
+  padding: 8px 0 8px 17px;
+  border-top: 1px solid #d4d8c8;
+  position: relative;
+}
+.access-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 6px;
+  height: 6px;
+  background: #8aa54d;
+  border-radius: 50%;
+}
+.access-side-contact {
+  background: #fff;
+}
+.access-side-contact .contact-email {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.access-faq-section {
+  background: #e8e9df;
+  padding: 78px 0 90px;
+}
+.access-faq-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 70px;
+}
+.access-faq-grid h2 {
+  font: 600 42px/1.1 var(--display);
+  letter-spacing: -2px;
+  margin: 0 0 16px;
+}
+.access-faq-grid h2 em {
+  font-style: normal;
+  color: #779637;
+}
+.access-faq-lede {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #6f796f;
+  max-width: 280px;
+  margin: 0;
+}
+.access-faq details {
+  border-bottom: 1px solid #cbd0c4;
+}
+.access-faq details:first-child {
+  border-top: 1px solid #cbd0c4;
+}
+.access-faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 17px 0;
+  font: 700 13px var(--display);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.access-faq summary::-webkit-details-marker {
+  display: none;
+}
+.access-faq details p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #687268;
+  margin: 0;
+  padding: 0 30px 18px 0;
+}
+.access-faq details p a {
+  color: #5e7a1f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .access-hero-grid,
+  .access-grid,
+  .access-faq-grid {
+    grid-template-columns: 1fr;
+  }
+  .access-hero-grid {
+    gap: 30px;
+  }
+  .access-grid {
+    gap: 22px;
+  }
+  .access-faq-grid {
+    gap: 30px;
+  }
+}
+@media (max-width: 700px) {
+  .access-hero {
+    padding: 50px 0 60px;
+  }
+  .access-hero h1 {
+    font-size: clamp(38px, 10vw, 52px);
+    letter-spacing: -2.4px;
+  }
+  .access-lede {
+    font-size: 13px;
+  }
+  .access-section,
+  .access-faq-section {
+    padding: 60px 0 70px;
+  }
+  .access-form-card {
+    padding: 22px;
+  }
+  .access-form-card h2 {
+    font-size: 29px;
+  }
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .access-side-card {
+    padding: 22px;
+  }
+  .access-faq-grid h2 {
+    font-size: 36px;
+  }
+  .access-faq-grid {
+    gap: 24px;
+  }
+}
