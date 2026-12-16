@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#121b18" />
-    <meta name="description" content="Conheça o plugin de marcenaria para SketchUp e a ferramenta web de uso prático: confira medidas, organize peças, gere listas e estime custos." />
+    <meta name="description" content="Conheça o plugin de marcenaria para SketchUp e a ferramenta web: confira medidas, organize peças, gere listas, estime custos e visualize modelos 3D (.skp, .dxf, .obj, .stl, .gltf e .glb)." />
+    <link rel="icon" href="data:," />
     <title>POAM — Arquitetura e marcenaria do projeto ao orçamento</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,6 +30,7 @@
           <a href="#plugin">Plugin</a>
           <a href="#plataforma">Ferramenta web</a>
           <a href="#downloads">Downloads</a>
+          <a href="#documentos">Documentos</a>
           <a href="#faq">Perguntas</a>
           <a href="#contato">Contato</a>
           <a class="nav-cta" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a>
@@ -42,7 +44,7 @@
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span> ARQUITETURA · DESIGN · MARCENARIA</p>
             <h1>Do desenho ao móvel.<br /><em>Com clareza em cada etapa.</em></h1>
-            <p class="hero-lede">Ferramentas para aproximar o projeto de arquitetura e mobiliário da execução: confira medidas no SketchUp, organize peças e materiais e prepare estimativas de custo.</p>
+            <p class="hero-lede">Ferramentas para aproximar o projeto de arquitetura e mobiliário da execução: confira medidas no SketchUp, organize peças e materiais, prepare estimativas de custo e visualize modelos 3D no navegador.</p>
             <div class="hero-actions">
               <a class="button button-primary" href="#plugin">Conheça o plugin <span aria-hidden="true">↘</span></a>
               <a class="text-link" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">→</span></a>
@@ -86,13 +88,13 @@
               <span class="feature-number">01 / LEITURA</span>
               <div class="wire-icon icon-cube" aria-hidden="true"><span></span></div>
               <h3>Confira o que foi modelado</h3>
-              <p>Leia placas do modelo, abra a árvore de grupos e componentes para conferir nome e medidas e verifique a seleção para conferir dimensões, material, etiqueta e componentes filhos. A leitura não altera a geometria. Exporte um JSON leve com peças, grupos, medidas e posições para abrir na ferramenta web.</p>
+              <p>Leia placas do modelo, abra a árvore de grupos e componentes para conferir nome e medidas e verifique a seleção para conferir dimensões, material, etiqueta e componentes filhos. A leitura não altera a geometria. Exporte um JSON leve com peças, grupos, medidas e posições — ou importe diretamente arquivos .skp, .dxf, .obj, .stl, .gltf e .glb na ferramenta web para visualizar em 3D.</p>
               <a href="#downloads" class="feature-link">Ver como testar <span aria-hidden="true">↘</span></a>
             </div>
             <div class="feature-stack">
               <article class="feature-card"><span class="feature-number">02 / ORGANIZAÇÃO</span><div class="feature-card-title"><span class="line-icon pieces-icon" aria-hidden="true"><i></i><i></i><i></i></span><h3>Peças e biblioteca local</h3></div><p>Edite peças e reutilize componentes frequentes da biblioteca local.</p></article>
               <article class="feature-card"><span class="feature-number">03 / CUSTOS</span><div class="feature-card-title"><span class="line-icon materials-icon" aria-hidden="true"><i></i><i></i><i></i></span><h3>Materiais e estimativa</h3></div><p>Consulte lista de corte, materiais e orçamento com base no catálogo e nos parâmetros cadastrados.</p></article>
-              <article class="feature-card"><span class="feature-number">04 / SAÍDA</span><div class="feature-card-title"><span class="line-icon export-icon" aria-hidden="true"><i></i><i></i></span><h3>Exporte seus dados</h3></div><p>Gere arquivos CSV e JSON, incluindo um JSON leve do modelo para visualizar as peças em 3D na ferramenta web.</p></article>
+              <article class="feature-card"><span class="feature-number">04 / SAÍDA</span><div class="feature-card-title"><span class="line-icon export-icon" aria-hidden="true"><i></i><i></i></span><h3>Exporte seus dados</h3></div><p>Gere arquivos CSV e JSON, incluindo o modelo leve para visualizar em 3D na ferramenta web, que também abre arquivos 3D diretamente.</p></article>
             </div>
           </div>
           <div class="notice-strip"><span class="notice-icon">i</span><p>As medidas inferidas precisam de validação profissional. O plugin não substitui conferência técnica, otimização de chapas nem planejamento de produção.</p><a href="#faq">Entenda os limites <span aria-hidden="true">→</span></a></div>
@@ -113,20 +115,50 @@
 
       <section id="plataforma" class="platform-section section-anchor section-pad">
         <div class="container platform-card">
-          <div class="platform-copy"><p class="eyebrow"><span class="eyebrow-line"></span> FERRAMENTA WEB · USO PRÁTICO</p><h2>Do plugin para<br /><em>a web.</em></h2><p>Além deste site institucional, a ferramenta web reúne catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos no navegador e recebe o modelo JSON exportado pelo plugin para exibir as peças em um visualizador 3D. Os dados ficam salvos localmente; a leitura direta de modelos .skp e a verificação da seleção continuam na extensão do SketchUp.</p><a id="app-link" class="button button-primary" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a><span class="platform-status"><span class="status-pulse"></span> Ferramenta web disponível · dados salvos neste navegador</span></div>
-          <div class="platform-preview" aria-hidden="true"><div class="preview-top"><span class="preview-brand">POAM WEB</span><span class="preview-dots"><i></i><i></i><i></i></span></div><div class="preview-body"><div class="preview-sidebar"><span class="sidebar-logo"></span><i class="active"></i><i></i><i></i><i></i><i></i><div class="sidebar-bottom"></div></div><div class="preview-content"><div class="preview-greeting">FERRAMENTA WEB</div><div class="preview-title">Ferramentas de marcenaria</div><div class="preview-meta">Uso prático no navegador <span>DISPONÍVEL</span></div><div class="preview-metrics"><div><small>PEÇAS</small><b>08</b></div><div><small>MATERIAIS</small><b>03</b></div><div><small>DADOS</small><b>Locais</b></div></div><div class="preview-table"><div class="table-head"><span>PEÇA</span><span>MEDIDAS</span><span>MATERIAL</span></div><div><span><i class="table-dot"></i> Lateral do armário</span><span>720 × 560</span><span>MDP 18 mm</span></div><div><span><i class="table-dot"></i> Prateleira</span><span>564 × 520</span><span>MDP 18 mm</span></div><div><span><i class="table-dot"></i> Porta superior</span><span>398 × 710</span><span>MDF 18 mm</span></div></div><div class="preview-total"><span>ORÇAMENTO ESTIMADO</span><b>Consulte na ferramenta</b></div></div></div><div class="preview-caption">FERRAMENTA WEB · CATÁLOGO, LISTAS, ORÇAMENTO E LABORATÓRIO</div></div>
+          <div class="platform-copy"><p class="eyebrow"><span class="eyebrow-line"></span> FERRAMENTA WEB · USO PRÁTICO</p><h2>Do plugin para<br /><em>a web.</em></h2><p>Além deste site institucional, a ferramenta web reúne catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos no navegador e recebe o modelo JSON exportado pelo plugin para exibir as peças em um visualizador 3D com WebGL e alternativa em Canvas 2D. Ela também importa diretamente arquivos .skp, .dxf, .obj, .stl, .gltf e .glb, com modos sólido e aramado. Os dados ficam salvos localmente; a leitura do modelo aberto e a verificação da seleção continuam exclusivas da extensão do SketchUp.</p><a id="app-link" class="button button-primary" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a><span class="platform-status"><span class="status-pulse"></span> Ferramenta web disponível · dados salvos neste navegador</span></div>
+          <div class="platform-preview" aria-hidden="true"><div class="preview-top"><span class="preview-brand">POAM WEB</span><span class="preview-dots"><i></i><i></i><i></i></span></div><div class="preview-body"><div class="preview-sidebar"><span class="sidebar-logo"></span><i class="active"></i><i></i><i></i><i></i><i></i><div class="sidebar-bottom"></div></div><div class="preview-content"><div class="preview-greeting">FERRAMENTA WEB</div><div class="preview-title">Ferramentas de marcenaria</div><div class="preview-meta">Uso prático no navegador <span>DISPONÍVEL</span></div><div class="preview-metrics"><div><small>PEÇAS</small><b>08</b></div><div><small>MATERIAIS</small><b>03</b></div><div><small>DADOS</small><b>Locais</b></div></div><div class="preview-table"><div class="table-head"><span>PEÇA</span><span>MEDIDAS</span><span>MATERIAL</span></div><div><span><i class="table-dot"></i> Lateral do armário</span><span>720 × 560</span><span>MDP 18 mm</span></div><div><span><i class="table-dot"></i> Prateleira</span><span>564 × 520</span><span>MDP 18 mm</span></div><div><span><i class="table-dot"></i> Porta superior</span><span>398 × 710</span><span>MDF 18 mm</span></div></div><div class="preview-total"><span>ORÇAMENTO ESTIMADO</span><b>Consulte na ferramenta</b></div></div></div><div class="preview-caption">FERRAMENTA WEB · CATÁLOGO, LISTAS, ORÇAMENTO, LABORATÓRIO E VISUALIZADOR 3D</div></div>
         </div>
       </section>
 
       <section id="downloads" class="downloads-section section-anchor section-pad">
         <div class="container">
-          <div class="section-heading downloads-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> COMECE A EXPLORAR</p><h2>Escolha por onde<br /><em>quer começar.</em></h2></div><p class="section-intro">Baixe o plugin para SketchUp ou abra a ferramenta web para usar as ferramentas de marcenaria direto no navegador. Para instalar o plugin, siga as instruções incluídas nesta página.</p></div>
+          <div class="section-heading downloads-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> COMECE A EXPLORAR</p><h2>Escolha por onde<br /><em>quer começar.</em></h2></div><p class="section-intro">Baixe o plugin para SketchUp, abra a ferramenta web ou consulte o artigo e o manual do projeto. Para instalar o plugin, siga as instruções incluídas nesta página.</p></div>
           <div class="download-cards">
-            <article class="download-card download-featured"><div class="download-card-top"><span class="download-tag">SKETCHUP</span><span class="download-version">V0.6.0</span></div><div class="download-symbol symbol-plugin" aria-hidden="true"><i></i><i></i><i></i></div><h3>Plugin de marcenaria</h3><p>Extensão para conferir modelos, navegar pela árvore de grupos, organizar peças, gerar listas e estimativas localmente e exportar um JSON do modelo para a ferramenta web.</p><a class="button button-light download-plugin" href="plugin-marcenaria-sketchup-0.6.0.rbz" download>Baixar arquivo RBZ <span aria-hidden="true">↓</span></a><small class="download-meta">Compatibilidade validada: SketchUp 2026 · Windows</small></article>
-            <article class="download-card"><div class="download-card-top"><span class="download-tag">FERRAMENTA WEB</span><span class="download-version">DISPONÍVEL</span></div><div class="download-symbol symbol-web" aria-hidden="true"><i></i><i></i><i></i></div><h3>Ferramenta web de marcenaria</h3><p>Use catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório no navegador, com dados salvos localmente. Importe o JSON do modelo para visualizar as peças em 3D e preencher a lista.</p><a id="app-download-link" class="button button-outline" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a><small class="download-meta">Funciona neste navegador · leitura de .skp na extensão SketchUp</small></article>
+            <article class="download-card download-featured"><div class="download-card-top"><span class="download-tag">SKETCHUP</span><span class="download-version">V0.7.0</span></div><div class="download-symbol symbol-plugin" aria-hidden="true"><i></i><i></i><i></i></div><h3>Plugin de marcenaria</h3><p>Extensão para conferir modelos, navegar pela árvore de grupos, organizar peças, gerar listas e estimativas localmente, visualizar o modelo em 3D e exportar um JSON do modelo para a ferramenta web.</p><a class="button button-light download-plugin" href="plugin-marcenaria-sketchup-0.7.0.rbz" download>Baixar arquivo RBZ <span aria-hidden="true">↓</span></a><small class="download-meta">Compatibilidade validada: SketchUp 2026 · Windows</small></article>
+            <article class="download-card"><div class="download-card-top"><span class="download-tag">FERRAMENTA WEB</span><span class="download-version">DISPONÍVEL</span></div><div class="download-symbol symbol-web" aria-hidden="true"><i></i><i></i><i></i></div><h3>Ferramenta web de marcenaria</h3><p>Use catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório no navegador, com dados salvos localmente. Importe o JSON do modelo para preencher a lista e visualize em 3D o modelo do plugin ou arquivos .skp, .dxf, .obj, .stl, .gltf e .glb.</p><a id="app-download-link" class="button button-outline" href="web/" target="_blank" rel="noopener">Abrir ferramenta web <span aria-hidden="true">↗</span></a><small class="download-meta">Funciona neste navegador · visualizador 3D com WebGL e alternativa em Canvas 2D</small></article>
           </div>
           <div class="install-note"><div class="install-number">01</div><div><b>Instalação no SketchUp</b><p>No SketchUp, abra <strong>Janela → Gerenciador de Extensões → Instalar Extensão</strong> e selecione o arquivo RBZ baixado. Depois, reinicie o SketchUp.</p></div><a href="https://help.sketchup.com/en/extension-warehouse/installing-extensions" target="_blank" rel="noopener">Ajuda oficial do SketchUp ↗</a></div>
           <div class="project-link-row"><span>Quer ver o site e acompanhar as novidades públicas?</span><a id="repo-link" href="https://github.com/GabsDelo/projeto-app-marcenaria-site" target="_blank" rel="noopener">Abrir repositório do site <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </section>
+
+      <section id="documentos" class="docs-section section-anchor section-pad">
+        <div class="container">
+          <div class="section-heading docs-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> DOCUMENTAÇÃO DO PROJETO</p><h2>Artigo e manual<br /><em>para consultar.</em></h2></div>
+            <p class="section-intro">O artigo científico em formato ABNT apresenta o planejamento e o protótipo; o manual de uso explica instalação, as sete abas, importação de modelos 3D, backup e limitações. Leia o manual online ou baixe os arquivos.</p>
+          </div>
+          <div class="docs-grid">
+            <article class="doc-card">
+              <div class="download-card-top"><span class="download-tag">ARTIGO CIENTÍFICO</span><span class="download-version">ABNT · 15 PÁGINAS</span></div>
+              <h3>Plugin para SketchUp de personalização e orçamentação automatizada de móveis planejados</h3>
+              <p>Trabalho acadêmico do curso de Engenharia de Software com introdução, referencial, requisitos, metodologia, resultados, arquitetura conceitual, planos de acesso, consultorias e cronograma de 46 semanas, atualizado para a versão 0.7.0.</p>
+              <div class="doc-actions">
+                <a class="button button-dark" href="docs/artigo-plugin-sketchup-abnt.pdf" target="_blank" rel="noopener">Abrir artigo em PDF <span aria-hidden="true">↗</span></a>
+                <a class="button button-outline" href="docs/artigo-plugin-sketchup-abnt.docx" download>Baixar artigo em DOCX <span aria-hidden="true">↓</span></a>
+              </div>
+            </article>
+            <article class="doc-card doc-card-featured">
+              <div class="download-card-top"><span class="download-tag">MANUAL DE USO</span><span class="download-version">V0.7.0 · 15 PÁGINAS</span></div>
+              <h3>Manual de Uso — Plugin de Marcenaria para SketchUp e Ferramenta Web</h3>
+              <p>Guia de instalação e operação: leitura do modelo, árvore de grupos, verificação da seleção, catálogo, peças, biblioteca, listas, orçamento, laboratório, importação de .skp, .dxf, .obj, .stl, .gltf e .glb, backup e solução de problemas.</p>
+              <div class="doc-actions">
+                <a class="button button-primary" href="manual/">Ler manual online <span aria-hidden="true">→</span></a>
+                <a class="button button-outline" href="docs/manual-de-uso.pdf" target="_blank" rel="noopener">Manual em PDF <span aria-hidden="true">↗</span></a>
+                <a class="button button-outline" href="docs/manual-de-uso.docx" download>DOCX <span aria-hidden="true">↓</span></a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -136,8 +168,10 @@
             <details><summary>O plugin altera meu modelo do SketchUp?<span class="faq-plus" aria-hidden="true"></span></summary><p>Não. A leitura do modelo e a verificação da seleção consultam as entidades e suas medidas sem alterar a geometria.</p></details>
             <details><summary>Como o plugin identifica uma placa?<span class="faq-plus" aria-hidden="true"></span></summary><p>Ele usa as dimensões do envelope da entidade e trata o menor lado como espessura. Peças fora do padrão podem exigir revisão manual.</p></details>
             <details><summary>O orçamento é um valor final de venda?<span class="faq-plus" aria-hidden="true"></span></summary><p>Não. É uma estimativa baseada nos materiais e parâmetros cadastrados. Impostos, frete, perdas específicas e ferragens detalhadas podem não estar contemplados.</p></details>
-            <details><summary>Preciso estar conectado à internet para usar o plugin?<span class="faq-plus" aria-hidden="true"></span></summary><p>O plugin funciona localmente no SketchUp; catálogo, peças e parâmetros ficam nas preferências locais do SketchUp.</p></details>
-            <details><summary>Qual a diferença entre o site institucional e a ferramenta web?<span class="faq-plus" aria-hidden="true"></span></summary><p>O site institucional apresenta o projeto, o plugin e os downloads. A <a href="web/">ferramenta web</a> é o ambiente de uso prático: reúne catálogo, peças, biblioteca, listas, orçamento e laboratório no navegador, importa o JSON do modelo exportado pelo plugin para exibir as peças em 3D e preencher a lista, e mantém os dados salvos localmente. A leitura direta de modelos .skp e a verificação da seleção continuam na extensão do SketchUp.</p></details>
+            <details><summary>Preciso estar conectado à internet para usar o plugin?<span class="faq-plus" aria-hidden="true"></span></summary><p>O plugin funciona localmente no SketchUp; catálogo, peças e parâmetros ficam nas preferências locais do SketchUp. A ferramenta web também processa os arquivos no próprio navegador, sem enviar modelos a servidores.</p></details>
+            <details><summary>Qual a diferença entre o site institucional e a ferramenta web?<span class="faq-plus" aria-hidden="true"></span></summary><p>O site institucional apresenta o projeto, o plugin, os downloads e a documentação. A <a href="web/">ferramenta web</a> é o ambiente de uso prático: reúne catálogo, peças, biblioteca, listas, orçamento e laboratório no navegador, importa o JSON do modelo exportado pelo plugin para exibir as peças em 3D e preencher a lista, importa diretamente arquivos 3D para conferência visual e mantém os dados salvos localmente. A leitura do modelo aberto e a verificação da seleção continuam exclusivas da extensão do SketchUp.</p></details>
+            <details><summary>Quais formatos 3D a ferramenta web aceita?<span class="faq-plus" aria-hidden="true"></span></summary><p>Além do JSON do modelo exportado pelo plugin (poam-modelo v1), a ferramenta web importa diretamente arquivos .skp, .dxf (ASCII), .obj, .stl (ASCII ou binário), .gltf e .glb para visualização em 3D com WebGL e alternativa em Canvas 2D. Arquivos .dwg e .cad não são interpretados diretamente e recebem orientação para exportar em DXF. A importação direta serve para conferência visual e não classifica placas nem preenche a lista de peças. Os detalhes estão no <a href="manual/">manual de uso</a>.</p></details>
+            <details><summary>Onde encontro o artigo científico e o manual de uso?<span class="faq-plus" aria-hidden="true"></span></summary><p>O <a href="manual/">manual de uso</a> pode ser lido online ou baixado em <a href="docs/manual-de-uso.pdf">PDF</a> e <a href="docs/manual-de-uso.docx">DOCX</a>. O artigo em formato ABNT está disponível em <a href="docs/artigo-plugin-sketchup-abnt.pdf">PDF</a> e <a href="docs/artigo-plugin-sketchup-abnt.docx">DOCX</a>.</p></details>
             <details><summary>O plugin faz plano de corte otimizado?<span class="faq-plus" aria-hidden="true"></span></summary><p>Ainda não. Ele gera lista de corte e estimativas, mas não otimiza o aproveitamento de chapas nem substitui o planejamento da produção.</p></details>
           </div>
         </div>
@@ -149,6 +183,6 @@
       </section>
     </main>
 
-    <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">POAM<span class="brand-dot">.</span></span></a><p>Ferramentas para aproximar arquitetura, design de móveis e marcenaria.</p><a class="back-top" href="#inicio">Voltar ao início ↑</a></div><div class="container footer-bottom"><span>© <span id="year"></span> POAM · nome provisório</span><span>Feito para transformar projeto em informação útil.</span><span><a href="web/">Ferramenta web</a> · <a href="#contato">Contato</a></span></div></footer>
+    <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">POAM<span class="brand-dot">.</span></span></a><p>Ferramentas para aproximar arquitetura, design de móveis e marcenaria.</p><a class="back-top" href="#inicio">Voltar ao início ↑</a></div><div class="container footer-bottom"><span>© <span id="year"></span> POAM · nome provisório</span><span>Feito para transformar projeto em informação útil.</span><span><a href="web/">Ferramenta web</a> · <a href="manual/">Manual</a> · <a href="docs/artigo-plugin-sketchup-abnt.pdf">Artigo</a> · <a href="#contato">Contato</a></span></div></footer>
   </body>
 </html>

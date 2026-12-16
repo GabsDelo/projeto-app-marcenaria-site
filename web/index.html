@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ferramenta web de marcenaria: catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos no navegador.">
+  <meta name="description" content="Ferramenta web de marcenaria: catálogo, peças, biblioteca, listas de corte e materiais, orçamento, laboratório de custos e visualizador 3D com importação de .skp, .dxf, .obj, .stl, .gltf, .glb e poam-modelo no navegador.">
   <title>POAM · Ferramenta web de marcenaria</title>
+  <link rel="icon" href="data:,">
   <style>:root {
   --verde: #245c43;
   --verde-escuro: #183d2e;
@@ -249,6 +250,7 @@ input:focus, select:focus { border-color: #7fb394; }
 .plugin-only { }
 .web-only { display: none !important; }
 .web-app .web-only { display: inline-flex !important; }
+.web-app .web-formatos { display: block !important; margin: 0 0 14px; }
 .web-app .plugin-only { display: none !important; }
 
 .viewer-card .card-head { align-items: flex-start; }
@@ -622,9 +624,9 @@ td.actions-cell { white-space: nowrap; }
   </div>
   <header class="app-header">
     <div>
-      <span class="eyebrow">Ferramenta web · <span id="versao">v0.6.0 web</span></span>
+      <span class="eyebrow">Ferramenta web · <span id="versao">v0.7.0 web</span></span>
       <h1>Ferramentas de marcenaria</h1>
-      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Importe o modelo JSON do plugin para visualizar em 3D. Os dados ficam salvos neste navegador.</p>
+      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Importe o modelo JSON do plugin ou arquivos 3D (.skp, .dxf, .obj, .stl, .gltf e .glb) para visualizar em 3D. Os dados ficam salvos neste navegador.</p>
     </div>
     <div class="header-status" title="Estado da extensão">
       <span id="status-dot" class="status-dot"></span>
@@ -645,7 +647,7 @@ td.actions-cell { white-space: nowrap; }
   <main>
     <div class="web-callout" role="note">
       <strong>Uso prático no navegador:</strong>
-      <span>catálogo, peças, biblioteca, listas, orçamento e laboratório funcionam localmente e ficam salvos neste navegador. Importe o modelo JSON exportado pelo plugin para visualizar as peças em 3D e preencher a lista automaticamente. A leitura direta de <code>.skp</code> e a verificação de seleção continuam na extensão do SketchUp.</span>
+      <span>catálogo, peças, biblioteca, listas, orçamento e laboratório funcionam localmente e ficam salvos neste navegador. Importe o modelo JSON exportado pelo plugin ou um arquivo 3D (<code>.skp</code>, <code>.dxf</code>, <code>.obj</code>, <code>.stl</code>, <code>.gltf</code> ou <code>.glb</code>) para visualizar em 3D; o modelo JSON do plugin também preenche a lista de peças automaticamente. A leitura do modelo aberto e a verificação de seleção continuam na extensão do SketchUp.</span>
       <a href="../#downloads">Baixar o plugin</a>
     </div>
 
@@ -653,12 +655,12 @@ td.actions-cell { white-space: nowrap; }
       <div class="section-head">
         <div>
           <h2>Importar do modelo</h2>
-          <p>Importe o modelo JSON exportado pelo plugin SketchUp para visualizar as peças em 3D e preencher a lista automaticamente. A leitura direta de <code>.skp</code> continua na extensão do SketchUp.</p>
+          <p>Importe o modelo JSON exportado pelo plugin SketchUp para visualizar as peças em 3D e preencher a lista automaticamente, ou abra um arquivo 3D (.skp, .dxf, .obj, .stl, .gltf ou .glb) para visualizar a geometria. A leitura do modelo aberto no SketchUp e a verificação de seleção ficam na extensão.</p>
         </div>
         <div class="actions">
           <button class="btn secondary plugin-only" id="btn-open-skp" type="button">Abrir .skp</button>
           <button class="btn primary plugin-only" id="btn-scan" type="button">Ler modelo</button>
-          <button class="btn primary web-only" id="btn-import-model" type="button">Importar modelo (.json)</button>
+          <button class="btn primary web-only" id="btn-import-model" type="button">Importar modelo 3D</button>
           <button class="btn secondary" id="btn-export-model" type="button">Exportar modelo (.json)</button>
         </div>
       </div>
@@ -670,29 +672,36 @@ td.actions-cell { white-space: nowrap; }
         <label class="field compact"><span>Espessura máx. de placa (mm)</span><input type="number" id="opt-espessura" min="1" max="200" step="1" value="50"></label>
       </div>
 
+      <p class="hint web-only web-formatos" id="modelo-formatos">Formatos aceitos para importação direta: <code>.json</code> (poam-modelo), <code>.skp</code>, <code>.dxf</code> (ASCII), <code>.obj</code>, <code>.stl</code>, <code>.gltf</code> e <code>.glb</code>. Arquivos <code>.dwg</code> e <code>.cad</code> genéricos exibem orientação para exportar em DXF ou em outro formato compatível.</p>
+
       <div class="metrics">
         <div class="metric-card"><span class="metric-label">Modelo</span><strong id="modelo-nome">Nenhum modelo lido</strong><small id="modelo-arquivo">—</small></div>
         <div class="metric-card"><span class="metric-label">Placas detectadas</span><strong id="modelo-placas">0</strong><small id="modelo-total">0 itens</small></div>
         <div class="metric-card"><span class="metric-label">Estruturas</span><strong id="modelo-estruturas">0</strong><small>contêineres percorridos</small></div>
         <div class="metric-card"><span class="metric-label">Grupos</span><strong id="modelo-grupos">0</strong><small>árvore de componentes</small></div>
         <div class="metric-card"><span class="metric-label">Ignorados</span><strong id="modelo-ignorados">0</strong><small id="modelo-truncado">—</small></div>
+        <div class="metric-card"><span class="metric-label">Geometria 3D</span><strong id="modelo-geometria">—</strong><small id="modelo-geometria-info">sem geometria</small></div>
       </div>
 
       <div class="card viewer-card">
         <div class="card-head">
           <div>
             <h3>Visualização 3D</h3>
-            <p class="hint">Peças e grupos aparecem nas posições lidas do modelo, em milímetros. Arraste para girar, use a roda para aproximar, arraste com o botão direito ou Shift para mover e clique duas vezes para recentralizar.</p>
+            <p class="hint">Peças, grupos e modelos 3D importados aparecem nas posições lidas do modelo, em milímetros. Use Sólido ou Aramado para alternar a forma de exibição. Arraste para girar, use a roda para aproximar, arraste com o botão direito ou Shift para mover e clique duas vezes para recentralizar.</p>
           </div>
           <div class="actions">
+            <div class="segmented" id="viewer-modo" role="group" aria-label="Modo de visualização 3D">
+              <button type="button" class="active" data-modo="solido" aria-pressed="true">Sólido</button>
+              <button type="button" data-modo="aramado" aria-pressed="false">Aramado</button>
+            </div>
             <button class="btn secondary" id="btn-viewer-grupos" type="button" aria-pressed="true">Ocultar grupos</button>
             <button class="btn secondary" id="btn-viewer-reset" type="button">Recentralizar</button>
           </div>
         </div>
         <div class="viewer-wrap">
-          <canvas id="viewer-canvas" role="img" aria-label="Visualização 3D das peças do modelo"></canvas>
-          <div class="viewer-empty" id="viewer-empty">Leia o modelo no SketchUp ou importe um modelo JSON para visualizar as peças em 3D.</div>
-          <div class="viewer-legenda" id="viewer-legenda" aria-label="Materiais das peças"></div>
+          <canvas id="viewer-canvas" role="img" aria-label="Visualização 3D das peças e malhas do modelo"></canvas>
+          <div class="viewer-empty" id="viewer-empty">Leia o modelo no SketchUp ou importe um modelo 3D (.json, .skp, .dxf, .obj, .stl, .gltf ou .glb) para visualizar em 3D.</div>
+          <div class="viewer-legenda" id="viewer-legenda" aria-label="Materiais e malhas do modelo"></div>
         </div>
       </div>
 
@@ -734,7 +743,7 @@ td.actions-cell { white-space: nowrap; }
         </div>
         <div class="table-wrap" id="modelo-tabela"></div>
       </div>
-      <p class="hint" id="modelo-dica">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente. Exporte o modelo em JSON para visualizar e preencher as peças automaticamente na ferramenta web.</p>
+      <p class="hint" id="modelo-dica">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente. Exporte o modelo em JSON para visualizar e preencher as peças automaticamente na ferramenta web, que também importa diretamente arquivos .skp, .dxf, .obj, .stl, .gltf e .glb para visualização em 3D.</p>
     </section>
 
     <section class="tab-panel" id="tab-catalogo" role="tabpanel">
@@ -861,7 +870,7 @@ td.actions-cell { white-space: nowrap; }
           <button class="btn secondary" id="btn-import-json" type="button">Importar dados (.json)</button>
           <button class="btn danger-ghost" id="btn-reset" type="button">Restaurar padrões</button>
         </div>
-        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador. Na ferramenta web, o modelo importado também fica salvo neste navegador. O modelo exportado pelo SketchUp usa o formato <code>poam-modelo</code> v1 e pode ser importado na aba Importar da ferramenta web.</p>
+        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador. Na ferramenta web, o modelo importado também fica salvo neste navegador. O modelo exportado pelo SketchUp usa o formato <code>poam-modelo</code> v1 e pode ser importado na aba Importar da ferramenta web, junto com arquivos .skp, .dxf, .obj, .stl, .gltf e .glb para visualização em 3D.</p>
       </div>
     </section>
 
@@ -921,6 +930,7 @@ td.actions-cell { white-space: nowrap; }
 (function () {
   'use strict';
 
+  window.POAM_VENDOR_BASE = 'vendor/';
   var STORAGE_KEY = 'poam-ferramenta-web-v1';
   var CATALOGO_PADRAO = [
     { id: 'mdf-18', nome: 'MDF 18 mm', tipo: 'Chapa', espessura: 18, preco_m2: 95, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 },
@@ -928,6 +938,7 @@ td.actions-cell { white-space: nowrap; }
   ];
   var REGRAS_PADRAO = { preco_m2: 95, fita_m: 3.5, ferragens_valor: 0, perda_pct: 10, mao_de_obra_pct: 25, margem_pct: 20 };
   var estadoAtual = null;
+  var falhaPersistencia = false;
 
   function padrao() {
     return {
@@ -944,7 +955,9 @@ td.actions-cell { white-space: nowrap; }
     if (!modelo || typeof modelo !== 'object' || Array.isArray(modelo)) return null;
     if (modelo.formato !== 'poam-modelo') return null;
     if (Number(modelo.versao) !== 1) return null;
-    if (!Array.isArray(modelo.pecas) || !Array.isArray(modelo.grupos)) return null;
+    var listasDePlacas = Array.isArray(modelo.pecas) && Array.isArray(modelo.grupos);
+    var malhasOuLinhas = Array.isArray(modelo.malhas) || Array.isArray(modelo.linhas);
+    if (!listasDePlacas && !malhasOuLinhas) return null;
     return modelo;
   }
 
@@ -965,10 +978,12 @@ td.actions-cell { white-space: nowrap; }
   function salvar(dados) {
     var normalizado = normalizar(dados) || padrao();
     estadoAtual = normalizado;
+    falhaPersistencia = false;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizado));
     } catch (erro) {
-      // Sem localStorage (modo privado restrito): os dados seguem na memória da página.
+      // Sem localStorage (modo privado restrito) ou cota excedida: os dados seguem na memória da página.
+      falhaPersistencia = true;
     }
     return normalizado;
   }
@@ -999,7 +1014,7 @@ td.actions-cell { white-space: nowrap; }
     var calculado = calcular(normalizado);
     var payload = Object.assign({}, normalizado, {
       derivados: calculado,
-      versao: '0.6.0 web'
+      versao: '0.7.0 web'
     });
     if (mensagem) payload.mensagem = mensagem;
     window.Marcenaria.receive(payload);
@@ -1025,7 +1040,7 @@ td.actions-cell { white-space: nowrap; }
         try {
           var bruto = JSON.parse(String(leitor.result || ''));
           if (bruto && typeof bruto === 'object' && !Array.isArray(bruto) && bruto.formato === 'poam-modelo') {
-            window.Marcenaria.notify('Este arquivo é um modelo POAM. Use "Importar modelo (.json)" na aba Importar.');
+            window.Marcenaria.notify('Este arquivo é um modelo POAM/3D. Use "Importar modelo 3D" na aba Importar.');
           } else {
             var reconhecido = bruto && typeof bruto === 'object' && !Array.isArray(bruto) && (
               Array.isArray(bruto.catalogo) ||
@@ -1057,32 +1072,69 @@ td.actions-cell { white-space: nowrap; }
     input.click();
   }
 
+  function extensaoDoArquivo(nome) {
+    var texto = String(nome || '').toLowerCase();
+    var ponto = texto.lastIndexOf('.');
+    return ponto >= 0 ? texto.slice(ponto + 1) : '';
+  }
+
   function importarModeloArquivo() {
     var input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'application/json,.json';
+    input.accept = '.json,.skp,.dxf,.obj,.stl,.gltf,.glb,.dwg,.cad,application/json';
     input.style.display = 'none';
+    function limpar() {
+      if (input.parentNode) input.parentNode.removeChild(input);
+    }
     input.addEventListener('change', function () {
       var arquivo = input.files && input.files[0];
       if (!arquivo) {
-        if (input.parentNode) input.parentNode.removeChild(input);
+        limpar();
         return;
       }
-      var leitor = new FileReader();
-      leitor.onload = function () {
-        try {
-          var bruto = JSON.parse(String(leitor.result || ''));
-          window.Marcenaria.importModel(bruto, arquivo.name);
-        } catch (erro) {
-          window.Marcenaria.notify('Arquivo JSON inválido. Selecione um modelo exportado pelo plugin (formato poam-modelo v1).');
-        }
-        if (input.parentNode) input.parentNode.removeChild(input);
-      };
-      leitor.onerror = function () {
-        window.Marcenaria.notify('Não foi possível ler o arquivo selecionado.');
-        if (input.parentNode) input.parentNode.removeChild(input);
-      };
-      leitor.readAsText(arquivo);
+      var ext = extensaoDoArquivo(arquivo.name);
+      if (ext === 'json') {
+        var leitor = new FileReader();
+        leitor.onload = function () {
+          try {
+            var bruto = JSON.parse(String(leitor.result || '').replace(/^\uFEFF/, ''));
+            if (bruto && typeof bruto === 'object' && !Array.isArray(bruto) && bruto.formato === 'poam-modelo') {
+              window.Marcenaria.importModel(bruto, arquivo.name);
+            } else if (bruto && typeof bruto === 'object' && !Array.isArray(bruto) && (
+              Array.isArray(bruto.catalogo) ||
+              Array.isArray(bruto.pecas) ||
+              Array.isArray(bruto.biblioteca) ||
+              (bruto.regras && typeof bruto.regras === 'object')
+            )) {
+              window.Marcenaria.notify('Este JSON é um backup de dados, não um modelo 3D. Use "Importar dados (.json)" na aba Lista de materiais.');
+            } else {
+              window.Marcenaria.notify('Arquivo JSON inválido. Selecione um modelo exportado pelo plugin (formato poam-modelo v1) ou um arquivo 3D compatível.');
+            }
+          } catch (erro) {
+            window.Marcenaria.notify('Arquivo JSON inválido. Selecione um modelo exportado pelo plugin (formato poam-modelo v1).');
+          }
+          limpar();
+        };
+        leitor.onerror = function () {
+          window.Marcenaria.notify('Não foi possível ler o arquivo selecionado.');
+          limpar();
+        };
+        leitor.readAsText(arquivo);
+        return;
+      }
+      if (!window.PoamImporters) {
+        window.Marcenaria.notify('Importador 3D indisponível nesta página.');
+        limpar();
+        return;
+      }
+      window.Marcenaria.notify('Importando ' + arquivo.name + '...');
+      window.PoamImporters.importarArquivo(arquivo).then(function (pacote) {
+        window.Marcenaria.importModel(pacote, arquivo.name);
+        limpar();
+      }).catch(function (erro) {
+        window.Marcenaria.notify(erro && erro.message ? erro.message : 'Não foi possível importar o arquivo selecionado.');
+        limpar();
+      });
     });
     document.body.appendChild(input);
     input.click();
@@ -1098,7 +1150,13 @@ td.actions-cell { white-space: nowrap; }
       try { dados = normalizar(JSON.parse(json || '{}')); } catch (erro) { dados = null; }
       if (!dados) return;
       salvar(dados);
-      agendar(dados);
+      var mensagem = '';
+      if (falhaPersistencia) {
+        mensagem = dados.modelo && (dados.modelo.malhas || []).length
+          ? 'Modelo grande demais para o armazenamento local deste navegador: ele fica disponível nesta sessão, mas exporte o modelo JSON para não perder.'
+          : 'Não foi possível salvar no armazenamento local deste navegador; os dados ficam disponíveis apenas nesta sessão.';
+      }
+      agendar(dados, mensagem || undefined);
     },
     simulate: function (json) {
       var cenario = null;
@@ -1456,7 +1514,1299 @@ td.actions-cell { white-space: nowrap; }
 (function (global) {
   'use strict';
 
+  var LIMITE_TRIANGULOS = 300000;
+  var LIMITE_LINHAS = 20000;
+  var PALETA = [
+    '#d8b27c', '#c6935c', '#e2c698', '#b38558', '#c9a06b',
+    '#9f7d57', '#d6c19e', '#ba915f', '#8f7252', '#e6d2ae'
+  ];
+  var FORMATOS = {
+    json: 'Modelo POAM (JSON)',
+    skp: 'SketchUp (.skp)',
+    obj: 'Wavefront OBJ (.obj)',
+    stl: 'STL (.stl)',
+    gltf: 'glTF (.gltf)',
+    glb: 'glTF binário (.glb)',
+    dxf: 'AutoCAD DXF (.dxf)'
+  };
+
+  function numeroFinito(valor) {
+    var n = Number(valor);
+    return isFinite(n) ? n : null;
+  }
+
+  function normalizarTexto(valor) {
+    return String(valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function corDaPaleta(nome) {
+    var chave = normalizarTexto(nome);
+    if (!chave) return '#b7c4bb';
+    var hash = 0;
+    var i;
+    for (i = 0; i < chave.length; i += 1) {
+      hash = ((hash * 31) + chave.charCodeAt(i)) | 0;
+    }
+    return PALETA[Math.abs(hash) % PALETA.length];
+  }
+
+  function canalHex(valor) {
+    var n = Math.max(0, Math.min(255, Math.round(valor)));
+    var texto = n.toString(16);
+    return texto.length < 2 ? '0' + texto : texto;
+  }
+
+  function hexDeNorm(r, g, b) {
+    return '#' + canalHex(r * 255) + canalHex(g * 255) + canalHex(b * 255);
+  }
+
+  function linearParaSrgb(c) {
+    var v = Math.max(0, Math.min(1, Number(c) || 0));
+    if (v <= 0.0031308) return 12.92 * v;
+    return 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+
+  function arredondar(valor, casas) {
+    var fator = Math.pow(10, casas === undefined ? 2 : casas);
+    return Math.round(valor * fator) / fator;
+  }
+
+  function baseDoNome(nome) {
+    var texto = String(nome || 'Modelo');
+    texto = texto.replace(/^.*[\\/]/, '');
+    var ponto = texto.lastIndexOf('.');
+    if (ponto > 0) texto = texto.slice(0, ponto);
+    return texto.trim() || 'Modelo';
+  }
+
+  function extensaoDe(nome) {
+    var texto = String(nome || '').toLowerCase();
+    var ponto = texto.lastIndexOf('.');
+    return ponto >= 0 ? texto.slice(ponto + 1) : '';
+  }
+
+  function bytesParaBase64(bytes) {
+    var partes = [];
+    var passo = 0x8000;
+    var i;
+    for (i = 0; i < bytes.length; i += passo) {
+      var fatia = bytes.subarray(i, Math.min(bytes.length, i + passo));
+      partes.push(String.fromCharCode.apply(null, fatia));
+    }
+    return btoa(partes.join(''));
+  }
+
+  function base64ParaBytes(texto) {
+    var bin = atob(String(texto || ''));
+    var saida = new Uint8Array(bin.length);
+    var i;
+    for (i = 0; i < bin.length; i += 1) saida[i] = bin.charCodeAt(i);
+    return saida;
+  }
+
+  function copiarFatia(dados, inicio, fim) {
+    if (dados && typeof dados.subarray === 'function') return dados.subarray(inicio, fim);
+    return Array.prototype.slice.call(dados, inicio, fim);
+  }
+
+  function criarConstrutor() {
+    var grupos = {};
+    var ordem = [];
+    var totalTriangulos = 0;
+    var totalLinhas = 0;
+    var linhas = [];
+    var truncado = false;
+    var minimoLinhas = [Infinity, Infinity, Infinity];
+    var maximoLinhas = [-Infinity, -Infinity, -Infinity];
+
+    function registrarLinha(x, y, z) {
+      if (x < minimoLinhas[0]) minimoLinhas[0] = x;
+      if (y < minimoLinhas[1]) minimoLinhas[1] = y;
+      if (z < minimoLinhas[2]) minimoLinhas[2] = z;
+      if (x > maximoLinhas[0]) maximoLinhas[0] = x;
+      if (y > maximoLinhas[1]) maximoLinhas[1] = y;
+      if (z > maximoLinhas[2]) maximoLinhas[2] = z;
+    }
+
+    function adicionarTriangulos(material, cor, posicoes, indices, nome) {
+      if (!posicoes || posicoes.length < 9) return;
+      var totalVertices = Math.floor(posicoes.length / 3);
+      var totalTris = indices ? Math.floor(indices.length / 3) : Math.floor(totalVertices / 3);
+      if (totalTris <= 0) return;
+      var restantes = LIMITE_TRIANGULOS - totalTriangulos;
+      if (restantes <= 0) {
+        truncado = true;
+        return;
+      }
+      var trisUsar = totalTris;
+      var pos = posicoes;
+      var idx = indices || null;
+      if (trisUsar > restantes) {
+        trisUsar = restantes;
+        truncado = true;
+        if (idx) idx = copiarFatia(idx, 0, trisUsar * 3);
+        else pos = copiarFatia(pos, 0, trisUsar * 9);
+      }
+      var nomeMaterial = String(material || 'Modelo');
+      var corFinal = cor || corDaPaleta(nomeMaterial);
+      var chave = nomeMaterial + '|' + corFinal;
+      var grupo = grupos[chave];
+      if (!grupo) {
+        grupo = {
+          nome: nome || nomeMaterial,
+          material: nomeMaterial,
+          cor: corFinal,
+          partes: []
+        };
+        grupos[chave] = grupo;
+        ordem.push(chave);
+      }
+      var verticesUsados = Math.floor(pos.length / 3);
+      grupo.partes.push({
+        posicoes: pos,
+        indices: idx,
+        vertices: verticesUsados,
+        tris: trisUsar
+      });
+      totalTriangulos += trisUsar;
+    }
+
+    function adicionarLinha(x1, y1, z1, x2, y2, z2) {
+      if (![x1, y1, z1, x2, y2, z2].every(isFinite)) return;
+      if (totalLinhas >= LIMITE_LINHAS) {
+        truncado = true;
+        return;
+      }
+      linhas.push(
+        arredondar(x1, 2), arredondar(y1, 2), arredondar(z1, 2),
+        arredondar(x2, 2), arredondar(y2, 2), arredondar(z2, 2)
+      );
+      registrarLinha(x1, y1, z1);
+      registrarLinha(x2, y2, z2);
+      totalLinhas += 1;
+    }
+
+    function adicionarPolilinha(pontos, fechada) {
+      if (!pontos || pontos.length < 2) return;
+      var i;
+      for (i = 1; i < pontos.length; i += 1) {
+        adicionarLinha(
+          pontos[i - 1][0], pontos[i - 1][1], pontos[i - 1][2],
+          pontos[i][0], pontos[i][1], pontos[i][2]
+        );
+      }
+      if (fechada && pontos.length > 2) {
+        var primeiro = pontos[0];
+        var ultimo = pontos[pontos.length - 1];
+        adicionarLinha(ultimo[0], ultimo[1], ultimo[2], primeiro[0], primeiro[1], primeiro[2]);
+      }
+    }
+
+    function compactarGrupo(grupo) {
+      var totalVertices = 0;
+      var totalTris = 0;
+      var minimo = [Infinity, Infinity, Infinity];
+      var maximo = [-Infinity, -Infinity, -Infinity];
+      var p;
+      var i;
+      var k;
+      for (p = 0; p < grupo.partes.length; p += 1) {
+        var parte = grupo.partes[p];
+        totalVertices += parte.vertices;
+        totalTris += parte.tris;
+        for (i = 0; i < parte.vertices; i += 1) {
+          for (k = 0; k < 3; k += 1) {
+            var valor = Number(parte.posicoes[i * 3 + k]);
+            if (!isFinite(valor)) valor = 0;
+            if (valor < minimo[k]) minimo[k] = valor;
+            if (valor > maximo[k]) maximo[k] = valor;
+          }
+        }
+      }
+      if (!totalVertices || !totalTris) return null;
+      var faixas = [
+        Math.max(0, maximo[0] - minimo[0]),
+        Math.max(0, maximo[1] - minimo[1]),
+        Math.max(0, maximo[2] - minimo[2])
+      ];
+      var quantizadas = new Uint16Array(totalVertices * 3);
+      var usar32 = totalVertices > 65535;
+      var indices = usar32 ? new Uint32Array(totalTris * 3) : new Uint16Array(totalTris * 3);
+      var deslocamentoVertice = 0;
+      var deslocamentoIndice = 0;
+      for (p = 0; p < grupo.partes.length; p += 1) {
+        var item = grupo.partes[p];
+        for (i = 0; i < item.vertices; i += 1) {
+          for (k = 0; k < 3; k += 1) {
+            var bruto = Number(item.posicoes[i * 3 + k]);
+            if (!isFinite(bruto)) bruto = 0;
+            var q = faixas[k] > 1e-9 ? Math.round(((bruto - minimo[k]) / faixas[k]) * 65535) : 0;
+            quantizadas[(deslocamentoVertice + i) * 3 + k] = Math.max(0, Math.min(65535, q));
+          }
+        }
+        var trisParte = item.tris * 3;
+        if (item.indices) {
+          for (i = 0; i < trisParte; i += 1) {
+            var alvo = Number(item.indices[i]);
+            if (!isFinite(alvo) || alvo < 0 || alvo >= item.vertices) alvo = 0;
+            indices[deslocamentoIndice + i] = deslocamentoVertice + alvo;
+          }
+        } else {
+          for (i = 0; i < trisParte; i += 1) {
+            indices[deslocamentoIndice + i] = deslocamentoVertice + Math.min(i, item.vertices - 1);
+          }
+        }
+        deslocamentoVertice += item.vertices;
+        deslocamentoIndice += trisParte;
+      }
+
+      var bytesPos = new Uint8Array(totalVertices * 6);
+      var dvPos = new DataView(bytesPos.buffer);
+      for (i = 0; i < quantizadas.length; i += 1) dvPos.setUint16(i * 2, quantizadas[i], true);
+      var bytesIdx;
+      if (usar32) {
+        bytesIdx = new Uint8Array(indices.length * 4);
+        var dvIdx32 = new DataView(bytesIdx.buffer);
+        for (i = 0; i < indices.length; i += 1) dvIdx32.setUint32(i * 4, indices[i], true);
+      } else {
+        bytesIdx = new Uint8Array(indices.length * 2);
+        var dvIdx16 = new DataView(bytesIdx.buffer);
+        for (i = 0; i < indices.length; i += 1) dvIdx16.setUint16(i * 2, indices[i], true);
+      }
+
+      var minimoFinal = [arredondar(minimo[0], 3), arredondar(minimo[1], 3), arredondar(minimo[2], 3)];
+      var maximoFinal = [arredondar(maximo[0], 3), arredondar(maximo[1], 3), arredondar(maximo[2], 3)];
+      return {
+        nome: grupo.nome,
+        material: grupo.material,
+        cor: grupo.cor,
+        tris: totalTris,
+        vertices: totalVertices,
+        min: minimoFinal,
+        max: maximoFinal,
+        v: bytesParaBase64(bytesPos),
+        i: bytesParaBase64(bytesIdx),
+        i32: usar32
+      };
+    }
+
+    function finalizar() {
+      var malhas = [];
+      var minimo = [Infinity, Infinity, Infinity];
+      var maximo = [-Infinity, -Infinity, -Infinity];
+      var totalVertices = 0;
+      ordem.forEach(function (chave) {
+        var compacta = compactarGrupo(grupos[chave]);
+        if (!compacta) return;
+        malhas.push(compacta);
+        totalVertices += compacta.vertices;
+        for (var k = 0; k < 3; k += 1) {
+          if (compacta.min[k] < minimo[k]) minimo[k] = compacta.min[k];
+          if (compacta.max[k] > maximo[k]) maximo[k] = compacta.max[k];
+        }
+      });
+      if (totalLinhas > 0) {
+        for (var k = 0; k < 3; k += 1) {
+          if (minimoLinhas[k] < minimo[k]) minimo[k] = minimoLinhas[k];
+          if (maximoLinhas[k] > maximo[k]) maximo[k] = maximoLinhas[k];
+        }
+      }
+      var temCaixa = isFinite(minimo[0]) && isFinite(maximo[0]);
+      if (!temCaixa) {
+        minimo = [0, 0, 0];
+        maximo = [0, 0, 0];
+      }
+      return {
+        malhas: malhas,
+        linhas: linhas,
+        caixa: {
+          min: minimo,
+          max: maximo,
+          tamanho: [maximo[0] - minimo[0], maximo[1] - minimo[1], maximo[2] - minimo[2]]
+        },
+        totalTriangulos: totalTriangulos,
+        totalLinhas: totalLinhas,
+        totalVertices: totalVertices,
+        truncado: truncado
+      };
+    }
+
+    return {
+      adicionarTriangulos: adicionarTriangulos,
+      adicionarLinha: adicionarLinha,
+      adicionarPolilinha: adicionarPolilinha,
+      finalizar: finalizar
+    };
+  }
+
+  function criarPacoteMalha(info, construtor) {
+    var res = construtor.finalizar();
+    if (!res.malhas.length && !res.linhas.length) {
+      throw new Error(info.mensagemVazio || 'Nenhuma geometria compatível foi encontrada no arquivo.');
+    }
+    var avisos = Array.isArray(info.avisos) ? info.avisos.slice() : [];
+    if (res.truncado) {
+      avisos.push(
+        'Modelo muito grande: a visualização foi limitada a ' +
+        LIMITE_TRIANGULOS.toLocaleString('pt-BR') + ' triângulos e ' +
+        LIMITE_LINHAS.toLocaleString('pt-BR') + ' linhas.'
+      );
+    }
+    var agora = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    return {
+      formato: 'poam-modelo',
+      versao: 1,
+      origem_formato: info.formato,
+      gerado_por: 'POAM · Importador 3D',
+      exportado_em: agora,
+      nome: baseDoNome(info.arquivo || info.nome || 'Modelo'),
+      arquivo: info.arquivo || info.nome || 'modelo',
+      unidades: 'mm',
+      unidades_originais: info.unidadesOriginais || 'mm',
+      caixa: res.caixa,
+      estatisticas: {
+        pecas: 0,
+        placas: 0,
+        grupos: 0,
+        estruturas: 0,
+        ignorados: 0,
+        truncado: res.truncado,
+        selecionados: 0,
+        selecao: false,
+        malhas: res.malhas.length,
+        triangulos: res.totalTriangulos,
+        linhas: res.totalLinhas,
+        vertices: res.totalVertices
+      },
+      grupos: [],
+      pecas: [],
+      malhas: res.malhas,
+      linhas: res.linhas,
+      avisos: avisos
+    };
+  }
+
+  function adicionarPolilinha(construtor, pontos, fechada) {
+    construtor.adicionarPolilinha(pontos, fechada);
+  }
+
+  /* ---------- Wavefront OBJ ---------- */
+
+  function importarObj(texto, nomeArquivo) {
+    var construtor = criarConstrutor();
+    var linhas = String(texto || '').split(/\r?\n/);
+    var vertices = [];
+    var faces = {};
+    var ordemFaces = [];
+    var materialAtual = 'Modelo';
+    var objetoAtual = '';
+    var totalFaces = 0;
+
+    linhas.forEach(function (linhaBruta) {
+      var linha = linhaBruta.trim();
+      if (!linha || linha.charAt(0) === '#') return;
+      var partes = linha.split(/\s+/);
+      var comando = partes[0].toLowerCase();
+      if (comando === 'v') {
+        var x = numeroFinito(partes[1]);
+        var y = numeroFinito(partes[2]);
+        var z = numeroFinito(partes[3]);
+        if (x !== null && y !== null && z !== null) vertices.push(x, y, z);
+      } else if (comando === 'usemtl') {
+        materialAtual = partes.slice(1).join(' ').trim() || 'Modelo';
+      } else if (comando === 'o' || comando === 'g') {
+        var nomeObjeto = partes.slice(1).join(' ').trim();
+        if (nomeObjeto) objetoAtual = nomeObjeto;
+      } else if (comando === 'f') {
+        var totalVertices = Math.floor(vertices.length / 3);
+        var indicesFace = [];
+        var i;
+        for (i = 1; i < partes.length; i += 1) {
+          var token = partes[i].split('/')[0];
+          var bruto = parseInt(token, 10);
+          if (!isFinite(bruto) || bruto === 0) continue;
+          var indice = bruto < 0 ? totalVertices + bruto : bruto - 1;
+          if (indice >= 0 && indice < totalVertices) indicesFace.push(indice);
+        }
+        if (indicesFace.length < 3) return;
+        var grupo = faces[materialAtual];
+        if (!grupo) {
+          grupo = { material: materialAtual, indices: [], nome: objetoAtual || materialAtual };
+          faces[materialAtual] = grupo;
+          ordemFaces.push(materialAtual);
+        }
+        for (i = 1; i < indicesFace.length - 1; i += 1) {
+          grupo.indices.push(indicesFace[0], indicesFace[i], indicesFace[i + 1]);
+          totalFaces += 1;
+        }
+      } else if (comando === 'l') {
+        var totalV = Math.floor(vertices.length / 3);
+        var anterior = null;
+        var j;
+        for (j = 1; j < partes.length; j += 1) {
+          var idxLinha = parseInt(partes[j].split('/')[0], 10);
+          if (!isFinite(idxLinha) || idxLinha === 0) continue;
+          var resolvido = idxLinha < 0 ? totalV + idxLinha : idxLinha - 1;
+          if (resolvido < 0 || resolvido >= totalV) continue;
+          var ponto = [vertices[resolvido * 3], vertices[resolvido * 3 + 1], vertices[resolvido * 3 + 2]];
+          if (anterior) construtor.adicionarLinha(anterior[0], anterior[1], anterior[2], ponto[0], ponto[1], ponto[2]);
+          anterior = ponto;
+        }
+      }
+    });
+
+    ordemFaces.forEach(function (chave) {
+      var grupo = faces[chave];
+      if (!grupo.indices.length) return;
+      construtor.adicionarTriangulos(grupo.material, corDaPaleta(grupo.material), vertices, grupo.indices, grupo.nome);
+    });
+
+    return criarPacoteMalha({
+      formato: 'obj',
+      arquivo: nomeArquivo,
+      unidadesOriginais: 'mm (assumidas)',
+      mensagemVazio: 'O arquivo OBJ não contém faces ou linhas válidas.'
+    }, construtor);
+  }
+
+  /* ---------- STL (ASCII e binário) ---------- */
+
+  function importarStl(buffer, nomeArquivo) {
+    var u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var construtor = criarConstrutor();
+    var avisos = [];
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var quantidade = u8.byteLength >= 84 ? dv.getUint32(80, true) : 0;
+    var tamanhoEsperado = 84 + quantidade * 50;
+    var binario = quantidade > 0 &&
+      tamanhoEsperado <= u8.byteLength &&
+      (tamanhoEsperado === u8.byteLength || u8.byteLength - tamanhoEsperado < 8);
+
+    if (binario) {
+      var usar = Math.min(quantidade, LIMITE_TRIANGULOS);
+      var posicoes = new Float32Array(usar * 9);
+      var i;
+      var v;
+      var k;
+      for (i = 0; i < usar; i += 1) {
+        var base = 84 + (i * 50) + 12;
+        for (v = 0; v < 3; v += 1) {
+          for (k = 0; k < 3; k += 1) {
+            posicoes[(i * 9) + (v * 3) + k] = dv.getFloat32(base + (v * 12) + (k * 4), true);
+          }
+        }
+      }
+      if (quantidade > usar) {
+        avisos.push('STL com ' + quantidade.toLocaleString('pt-BR') + ' triângulos: apenas os primeiros ' + usar.toLocaleString('pt-BR') + ' foram carregados.');
+      }
+      construtor.adicionarTriangulos('Modelo', corDaPaleta('Modelo STL'), posicoes, null, 'STL');
+    } else {
+      var texto = new TextDecoder('utf-8').decode(u8);
+      if (!/facet\s+normal/i.test(texto)) {
+        throw new Error('O arquivo STL não foi reconhecido como STL binário nem ASCII.');
+      }
+      var valores = [];
+      var regex = /vertex\s+([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s+([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s+([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g;
+      var encontrado;
+      while ((encontrado = regex.exec(texto)) !== null) {
+        valores.push(Number(encontrado[1]), Number(encontrado[2]), Number(encontrado[3]));
+        if (valores.length >= LIMITE_TRIANGULOS * 9) break;
+      }
+      var totalVertices = Math.floor(valores.length / 3);
+      if (totalVertices < 3) throw new Error('O arquivo STL ASCII não contém triângulos válidos.');
+      var posicoesAscii = new Float32Array(totalVertices * 3);
+      for (i = 0; i < totalVertices * 3; i += 1) posicoesAscii[i] = valores[i];
+      construtor.adicionarTriangulos('Modelo', corDaPaleta('Modelo STL'), posicoesAscii, null, 'STL');
+    }
+
+    return criarPacoteMalha({
+      formato: 'stl',
+      arquivo: nomeArquivo,
+      unidadesOriginais: 'mm (assumidas)',
+      avisos: avisos,
+      mensagemVazio: 'O arquivo STL não contém triângulos válidos.'
+    }, construtor);
+  }
+
+  /* ---------- glTF 2.0 / GLB ---------- */
+
+  var TIPOS_ACESSOR = {
+    5120: ['Int8', 1],
+    5121: ['Uint8', 1],
+    5122: ['Int16', 2],
+    5123: ['Uint16', 2],
+    5125: ['Uint32', 4],
+    5126: ['Float32', 4]
+  };
+  var COMPONENTES_ACESSOR = {
+    SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16
+  };
+
+  function lerAcessor(doc, buffers, indice) {
+    var acesso = doc.accessors && doc.accessors[indice];
+    if (!acesso) throw new Error('Acesso inválido no arquivo glTF.');
+    var componentes = COMPONENTES_ACESSOR[acesso.type] || 1;
+    var quantidade = Math.max(0, Math.floor(Number(acesso.count) || 0));
+    var saida = new Float64Array(quantidade * componentes);
+    if (acesso.bufferView === undefined) return saida;
+    var visao = doc.bufferViews && doc.bufferViews[acesso.bufferView];
+    if (!visao) throw new Error('BufferView inválido no arquivo glTF.');
+    var buffer = buffers[visao.buffer];
+    if (!buffer) throw new Error('Buffer ausente no arquivo glTF.');
+    var tipo = TIPOS_ACESSOR[acesso.componentType];
+    if (!tipo) throw new Error('Tipo de componente não suportado no glTF.');
+    var tamanho = tipo[1];
+    var leitor = 'get' + tipo[0];
+    var passo = Math.max(tamanho * componentes, Number(visao.byteStride) || 0);
+    var base = (Number(visao.byteOffset) || 0) + (Number(acesso.byteOffset) || 0);
+    var dv = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    var i;
+    var c;
+    var normalizar = acesso.normalized === true;
+    var divisores = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
+    var divisor = normalizar ? (divisores[acesso.componentType] || 1) : 1;
+    for (i = 0; i < quantidade; i += 1) {
+      for (c = 0; c < componentes; c += 1) {
+        var pos = base + (i * passo) + (c * tamanho);
+        var valor = dv[leitor](pos, true);
+        if (normalizar) valor = Math.max(valor / divisor, -1);
+        saida[(i * componentes) + c] = valor;
+      }
+    }
+    return saida;
+  }
+
+  function identidade() {
+    return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  }
+
+  function multiplicarMatrizes(a, b) {
+    var saida = new Array(16);
+    var coluna;
+    var linha;
+    var k;
+    for (coluna = 0; coluna < 4; coluna += 1) {
+      for (linha = 0; linha < 4; linha += 1) {
+        var soma = 0;
+        for (k = 0; k < 4; k += 1) soma += a[(k * 4) + linha] * b[(coluna * 4) + k];
+        saida[(coluna * 4) + linha] = soma;
+      }
+    }
+    return saida;
+  }
+
+  function matrizDoNo(no) {
+    if (Array.isArray(no.matrix) && no.matrix.length === 16) {
+      return no.matrix.map(Number);
+    }
+    var t = Array.isArray(no.translation) ? no.translation : [0, 0, 0];
+    var r = Array.isArray(no.rotation) ? no.rotation : [0, 0, 0, 1];
+    var s = Array.isArray(no.scale) ? no.scale : [1, 1, 1];
+    var x = Number(r[0]) || 0;
+    var y = Number(r[1]) || 0;
+    var z = Number(r[2]) || 0;
+    var w = Number(r[3]);
+    if (!isFinite(w)) w = 1;
+    var sx = Number(s[0]);
+    var sy = Number(s[1]);
+    var sz = Number(s[2]);
+    if (!isFinite(sx)) sx = 1;
+    if (!isFinite(sy)) sy = 1;
+    if (!isFinite(sz)) sz = 1;
+    return [
+      (1 - 2 * (y * y + z * z)) * sx, (2 * (x * y + z * w)) * sx, (2 * (x * z - y * w)) * sx, 0,
+      (2 * (x * y - z * w)) * sy, (1 - 2 * (x * x + z * z)) * sy, (2 * (y * z + x * w)) * sy, 0,
+      (2 * (x * z + y * w)) * sz, (2 * (y * z - x * w)) * sz, (1 - 2 * (x * x + y * y)) * sz, 0,
+      Number(t[0]) || 0, Number(t[1]) || 0, Number(t[2]) || 0, 1
+    ];
+  }
+
+  function corDeMaterialGltf(material) {
+    if (!material) return null;
+    var fator = material.pbrMetallicRoughness && material.pbrMetallicRoughness.baseColorFactor;
+    if (!Array.isArray(fator) || fator.length < 3) return null;
+    var r = linearParaSrgb(fator[0]);
+    var g = linearParaSrgb(fator[1]);
+    var b = linearParaSrgb(fator[2]);
+    return hexDeNorm(r, g, b);
+  }
+
+  function separarGlb(buffer) {
+    var u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    if (u8.byteLength < 20) throw new Error('Arquivo GLB curto ou inválido.');
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('O arquivo não tem o cabeçalho GLB esperado.');
+    var versao = dv.getUint32(4, true);
+    if (versao !== 2) throw new Error('Somente glTF/GLB versão 2 é suportado.');
+    var total = Math.min(dv.getUint32(8, true), u8.byteLength);
+    var offset = 12;
+    var json = null;
+    var bin = null;
+    while (offset + 8 <= total) {
+      var tamanho = dv.getUint32(offset, true);
+      var tipo = dv.getUint32(offset + 4, true);
+      offset += 8;
+      if (offset + tamanho > u8.byteLength) break;
+      var bloco = u8.subarray(offset, offset + tamanho);
+      if (tipo === 0x4E4F534A && !json) {
+        json = JSON.parse(new TextDecoder('utf-8').decode(bloco).replace(/\u0000+$/g, '').trim());
+      } else if (tipo === 0x004E4942 && !bin) {
+        bin = bloco;
+      }
+      offset += tamanho;
+    }
+    if (!json) throw new Error('O GLB não contém o bloco JSON.');
+    return { json: json, bin: bin };
+  }
+
+  function importarGltf(doc, nomeArquivo, blocoBin) {
+    if (!doc || typeof doc !== 'object' || !doc.asset) {
+      throw new Error('Arquivo glTF inválido: metadados ausentes.');
+    }
+    if (String(doc.asset.version || '').charAt(0) !== '2') {
+      throw new Error('Somente glTF 2.0 é suportado.');
+    }
+    var buffers = (doc.buffers || []).map(function (buffer, indice) {
+      if (!buffer.uri) {
+        if (indice === 0 && blocoBin) return blocoBin;
+        throw new Error('Buffer glTF sem dados embutidos.');
+      }
+      var embutidoBase64 = /^data:[^,]*;base64,(.*)$/i.exec(buffer.uri);
+      if (embutidoBase64) return base64ParaBytes(embutidoBase64[1]);
+      var embutidoTexto = /^data:[^,]*,(.*)$/i.exec(buffer.uri);
+      if (embutidoTexto) return new TextEncoder().encode(decodeURIComponent(embutidoTexto[1]));
+      throw new Error('O glTF usa buffer externo ("' + buffer.uri + '"). Exporte como .glb ou com buffers embutidos.');
+    });
+    var construtor = criarConstrutor();
+    var avisos = [];
+
+    function processarPrimitiva(primitiva, matrizMundo, nomeNo, nomeMalha) {
+      var modo = primitiva.mode === undefined ? 4 : Number(primitiva.mode);
+      if (modo !== 4 && modo !== 5 && modo !== 6) return;
+      if (!primitiva.attributes || primitiva.attributes.POSITION === undefined) return;
+      var posicoes = lerAcessor(doc, buffers, primitiva.attributes.POSITION);
+      var totalVertices = Math.floor(posicoes.length / 3);
+      if (!totalVertices) return;
+      var indicesOriginais = primitiva.indices === undefined ? null : lerAcessor(doc, buffers, primitiva.indices);
+      var quantidadeIndices = indicesOriginais ? indicesOriginais.length : totalVertices;
+      var indicesTri = [];
+      var i;
+      if (modo === 4) {
+        for (i = 0; i + 2 < quantidadeIndices; i += 3) {
+          indicesTri.push(
+            indicesOriginais ? indicesOriginais[i] : i,
+            indicesOriginais ? indicesOriginais[i + 1] : i + 1,
+            indicesOriginais ? indicesOriginais[i + 2] : i + 2
+          );
+        }
+      } else if (modo === 5) {
+        for (i = 0; i + 2 < quantidadeIndices; i += 1) {
+          var a = indicesOriginais ? indicesOriginais[i] : i;
+          var b = indicesOriginais ? indicesOriginais[i + 1] : i + 1;
+          var c = indicesOriginais ? indicesOriginais[i + 2] : i + 2;
+          if (i % 2 === 0) indicesTri.push(a, b, c);
+          else indicesTri.push(b, a, c);
+        }
+      } else {
+        var primeiro = indicesOriginais ? indicesOriginais[0] : 0;
+        for (i = 1; i + 1 < quantidadeIndices; i += 1) {
+          indicesTri.push(
+            primeiro,
+            indicesOriginais ? indicesOriginais[i] : i,
+            indicesOriginais ? indicesOriginais[i + 1] : i + 1
+          );
+        }
+      }
+      var indicesValidos = [];
+      for (i = 0; i + 2 < indicesTri.length; i += 3) {
+        var i0 = indicesTri[i];
+        var i1 = indicesTri[i + 1];
+        var i2 = indicesTri[i + 2];
+        if (i0 >= 0 && i0 < totalVertices && i1 >= 0 && i1 < totalVertices && i2 >= 0 && i2 < totalVertices) {
+          indicesValidos.push(i0, i1, i2);
+        }
+      }
+      if (!indicesValidos.length) return;
+
+      var posicoesMm = new Float32Array(totalVertices * 3);
+      var m = matrizMundo;
+      var v;
+      for (v = 0; v < totalVertices; v += 1) {
+        var x = posicoes[v * 3];
+        var y = posicoes[v * 3 + 1];
+        var z = posicoes[v * 3 + 2];
+        var wx = (m[0] * x) + (m[4] * y) + (m[8] * z) + m[12];
+        var wy = (m[1] * x) + (m[5] * y) + (m[9] * z) + m[13];
+        var wz = (m[2] * x) + (m[6] * y) + (m[10] * z) + m[14];
+        posicoesMm[v * 3] = wx * 1000;
+        posicoesMm[v * 3 + 1] = -wz * 1000;
+        posicoesMm[v * 3 + 2] = wy * 1000;
+      }
+
+      var material = primitiva.material !== undefined && doc.materials ? doc.materials[primitiva.material] : null;
+      var nomeMaterial = material && material.name ? material.name : (nomeMalha || nomeNo || 'Modelo');
+      var cor = corDeMaterialGltf(material) || corDaPaleta(nomeMaterial);
+      construtor.adicionarTriangulos(nomeMaterial, cor, posicoesMm, indicesValidos, nomeMalha || nomeNo || nomeMaterial);
+    }
+
+    function visitarNo(indice, matrizPai) {
+      var no = doc.nodes && doc.nodes[indice];
+      if (!no) return;
+      var matrizMundo = multiplicarMatrizes(matrizPai, matrizDoNo(no));
+      if (no.mesh !== undefined && doc.meshes && doc.meshes[no.mesh]) {
+        var malha = doc.meshes[no.mesh];
+        (malha.primitives || []).forEach(function (primitiva) {
+          processarPrimitiva(primitiva, matrizMundo, no.name, malha.name);
+        });
+      }
+      if (Array.isArray(no.children)) {
+        no.children.forEach(function (filho) { visitarNo(filho, matrizMundo); });
+      }
+    }
+
+    var raizes = [];
+    if (Array.isArray(doc.scenes) && doc.scenes.length) {
+      var cena = doc.scenes[doc.scene || 0] || doc.scenes[0];
+      raizes = Array.isArray(cena.nodes) ? cena.nodes.slice() : [];
+    } else if (Array.isArray(doc.nodes)) {
+      var filhos = {};
+      doc.nodes.forEach(function (no) {
+        (no.children || []).forEach(function (filho) { filhos[filho] = true; });
+      });
+      doc.nodes.forEach(function (no, indice) {
+        if (!filhos[indice]) raizes.push(indice);
+      });
+    }
+    raizes.forEach(function (indice) { visitarNo(indice, identidade()); });
+
+    return criarPacoteMalha({
+      formato: blocoBin ? 'glb' : 'gltf',
+      arquivo: nomeArquivo,
+      unidadesOriginais: 'm (convertido para mm)',
+      avisos: avisos,
+      mensagemVazio: 'O arquivo glTF não contém malhas triangulares compatíveis.'
+    }, construtor);
+  }
+
+  /* ---------- AutoCAD DXF ASCII ---------- */
+
+  var UNIDADES_DXF = {
+    0: [1, 'unidades do desenho (assumidas mm)'],
+    1: [25.4, 'polegadas'],
+    2: [304.8, 'pés'],
+    3: [1609344, 'milhas'],
+    4: [1, 'mm'],
+    5: [10, 'cm'],
+    6: [1000, 'm'],
+    7: [10000, 'km'],
+    14: [100, 'dm']
+  };
+
+  function importarDxf(texto, nomeArquivo) {
+    var conteudo = String(texto || '');
+    if (/^AutoCAD Binary DXF/i.test(conteudo.slice(0, 60))) {
+      throw new Error('DXF binário não é suportado. Salve o desenho como DXF ASCII no seu programa de CAD.');
+    }
+    var linhas = conteudo.split(/\r\n|\r|\n/);
+    var pares = [];
+    var i;
+    for (i = 0; i + 1 < linhas.length; i += 2) {
+      var codigo = parseInt(String(linhas[i]).trim(), 10);
+      if (!isFinite(codigo)) continue;
+      pares.push({ c: codigo, v: String(linhas[i + 1] === undefined ? '' : linhas[i + 1]).trim() });
+    }
+
+    var secao = '';
+    var paresHeader = [];
+    var paresEntidades = [];
+    for (i = 0; i < pares.length; i += 1) {
+      var par = pares[i];
+      if (par.c === 0 && par.v.toUpperCase() === 'SECTION') {
+        var proximo = pares[i + 1];
+        if (proximo && proximo.c === 2) {
+          secao = proximo.v.toUpperCase();
+          i += 1;
+        }
+        continue;
+      }
+      if (par.c === 0 && par.v.toUpperCase() === 'ENDSEC') {
+        secao = '';
+        continue;
+      }
+      if (secao === 'HEADER') paresHeader.push(par);
+      else if (secao === 'ENTITIES') paresEntidades.push(par);
+    }
+
+    var fator = 1;
+    var unidadesOriginais = 'mm (assumidas)';
+    for (i = 0; i < paresHeader.length; i += 1) {
+      if (paresHeader[i].c === 9 && paresHeader[i].v.toUpperCase() === '$INSUNITS') {
+        for (var j = i + 1; j < paresHeader.length && paresHeader[j].c !== 9; j += 1) {
+          if (paresHeader[j].c === 70) {
+            var unidade = UNIDADES_DXF[parseInt(paresHeader[j].v, 10)];
+            if (unidade) {
+              fator = unidade[0];
+              unidadesOriginais = unidade[1];
+            }
+            break;
+          }
+        }
+        break;
+      }
+    }
+
+    function valor(ps, codigo, padrao) {
+      for (var k = 0; k < ps.length; k += 1) {
+        if (ps[k].c === codigo) {
+          var n = parseFloat(ps[k].v);
+          return isFinite(n) ? n : padrao;
+        }
+      }
+      return padrao;
+    }
+
+    function textoDe(ps, codigo, padrao) {
+      for (var k = 0; k < ps.length; k += 1) {
+        if (ps[k].c === codigo) return ps[k].v || padrao;
+      }
+      return padrao;
+    }
+
+    function ponto(ps, cx, cy, cz) {
+      return [
+        valor(ps, cx, 0) * fator,
+        valor(ps, cy, 0) * fator,
+        valor(ps, cz, 0) * fator
+      ];
+    }
+
+    function iguais(a, b) {
+      return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6 && Math.abs(a[2] - b[2]) < 1e-6;
+    }
+
+    var construtor = criarConstrutor();
+    var facesPorLayer = {};
+    var ordemLayers = [];
+    var avisos = [];
+    var teveInsert = false;
+
+    function adicionarFace(layer, pontos) {
+      var nomeLayer = layer || '0';
+      var grupo = facesPorLayer[nomeLayer];
+      if (!grupo) {
+        grupo = { pos: [], idx: [] };
+        facesPorLayer[nomeLayer] = grupo;
+        ordemLayers.push(nomeLayer);
+      }
+      var base = grupo.pos.length / 3;
+      var k;
+      for (k = 0; k < pontos.length; k += 1) {
+        grupo.pos.push(pontos[k][0], pontos[k][1], pontos[k][2]);
+      }
+      if (pontos.length === 3) {
+        grupo.idx.push(base, base + 1, base + 2);
+      } else {
+        grupo.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      }
+    }
+
+    function processarCirculo(ps, arco) {
+      var centro = ponto(ps, 10, 20, 30);
+      var raio = valor(ps, 40, 0);
+      if (!(raio > 0)) return;
+      var inicio = valor(ps, 50, 0);
+      var fim = valor(ps, 51, 360);
+      if (arco) {
+        while (fim <= inicio) fim += 360;
+      } else {
+        inicio = 0;
+        fim = 360;
+      }
+      var varredura = arco ? Math.max(1, fim - inicio) : 360;
+      var segmentos = Math.max(8, Math.min(64, Math.ceil(varredura / 10)));
+      var fechado = !arco;
+      var pontos = [];
+      var k;
+      var limite = fechado ? segmentos : segmentos + 1;
+      for (k = 0; k < limite; k += 1) {
+        var angulo = (inicio + (varredura * k / segmentos)) * Math.PI / 180;
+        pontos.push([
+          centro[0] + (Math.cos(angulo) * raio * fator),
+          centro[1] + (Math.sin(angulo) * raio * fator),
+          centro[2]
+        ]);
+      }
+      adicionarPolilinha(construtor, pontos, fechado);
+    }
+
+    var polylineAtual = null;
+
+    function finalizarPolyline() {
+      if (!polylineAtual) return;
+      if (polylineAtual.vertices.length >= 2) {
+        adicionarPolilinha(construtor, polylineAtual.vertices, polylineAtual.fechada);
+      }
+      polylineAtual = null;
+    }
+
+    function processarEntidade(tipo, ps) {
+      if (tipo === 'LINE') {
+        var p1 = ponto(ps, 10, 20, 30);
+        var p2 = ponto(ps, 11, 21, 31);
+        construtor.adicionarLinha(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
+      } else if (tipo === '3DFACE') {
+        var a = ponto(ps, 10, 20, 30);
+        var b = ponto(ps, 11, 21, 31);
+        var c = ponto(ps, 12, 22, 32);
+        var d = ponto(ps, 13, 23, 33);
+        var layer = textoDe(ps, 8, '0');
+        if (iguais(c, d)) adicionarFace(layer, [a, b, c]);
+        else adicionarFace(layer, [a, b, c, d]);
+      } else if (tipo === 'SOLID' || tipo === 'TRACE') {
+        var s0 = ponto(ps, 10, 20, 30);
+        var s1 = ponto(ps, 11, 21, 31);
+        var s2 = ponto(ps, 12, 22, 32);
+        var s3 = ponto(ps, 13, 23, 33);
+        var layerSolido = textoDe(ps, 8, '0');
+        if (iguais(s2, s3)) adicionarFace(layerSolido, [s0, s1, s2]);
+        else adicionarFace(layerSolido, [s0, s1, s3, s2]);
+      } else if (tipo === 'LWPOLYLINE') {
+        var elevacao = valor(ps, 38, 0);
+        var fechada = (Math.floor(valor(ps, 70, 0)) & 1) === 1;
+        var pontos = [];
+        var xAtual = null;
+        for (var k = 0; k < ps.length; k += 1) {
+          if (ps[k].c === 10) {
+            var xv = parseFloat(ps[k].v);
+            xAtual = isFinite(xv) ? xv : null;
+          } else if (ps[k].c === 20 && xAtual !== null) {
+            var yv = parseFloat(ps[k].v);
+            if (isFinite(yv)) pontos.push([xAtual * fator, yv * fator, elevacao * fator]);
+            xAtual = null;
+          }
+        }
+        adicionarPolilinha(construtor, pontos, fechada);
+      } else if (tipo === 'CIRCLE') {
+        processarCirculo(ps, false);
+      } else if (tipo === 'ARC') {
+        processarCirculo(ps, true);
+      } else if (tipo === 'INSERT') {
+        teveInsert = true;
+      }
+    }
+
+    var indice = 0;
+    while (indice < paresEntidades.length) {
+      if (paresEntidades[indice].c !== 0) {
+        indice += 1;
+        continue;
+      }
+      var tipo = paresEntidades[indice].v.toUpperCase();
+      indice += 1;
+      var ps = [];
+      while (indice < paresEntidades.length && paresEntidades[indice].c !== 0) {
+        ps.push(paresEntidades[indice]);
+        indice += 1;
+      }
+      if (tipo === 'VERTEX') {
+        if (polylineAtual) polylineAtual.vertices.push(ponto(ps, 10, 20, 30));
+        continue;
+      }
+      if (tipo === 'SEQEND') {
+        finalizarPolyline();
+        continue;
+      }
+      if (polylineAtual) finalizarPolyline();
+      if (tipo === 'POLYLINE') {
+        polylineAtual = {
+          fechada: (Math.floor(valor(ps, 70, 0)) & 1) === 1,
+          vertices: []
+        };
+        continue;
+      }
+      processarEntidade(tipo, ps);
+    }
+    finalizarPolyline();
+
+    ordemLayers.forEach(function (nomeLayer) {
+      var grupo = facesPorLayer[nomeLayer];
+      if (!grupo.idx.length) return;
+      construtor.adicionarTriangulos('DXF · ' + nomeLayer, corDaPaleta(nomeLayer), grupo.pos, grupo.idx, 'DXF · ' + nomeLayer);
+    });
+
+    if (teveInsert) {
+      avisos.push('Blocos (INSERT) do DXF não são expandidos nesta versão. Exploda os blocos no programa de CAD antes de exportar para visualizá-los.');
+    }
+
+    return criarPacoteMalha({
+      formato: 'dxf',
+      arquivo: nomeArquivo,
+      unidadesOriginais: unidadesOriginais,
+      avisos: avisos,
+      mensagemVazio: 'Nenhuma geometria compatível (LINE, 3DFACE, SOLID, LWPOLYLINE, POLYLINE, CIRCLE ou ARC) foi encontrada no DXF.'
+    }, construtor);
+  }
+
+  /* ---------- SketchUp .skp via OpenSkp (vendor/openskp.bundle.js) ---------- */
+
+  var promessaOpenSkp = null;
+
+  function carregarOpenSkp() {
+    if (global.OpenSkp && global.OpenSkp.SkpFile) return Promise.resolve(global.OpenSkp);
+    if (promessaOpenSkp) return promessaOpenSkp;
+    if (typeof document === 'undefined') {
+      return Promise.reject(new Error('O leitor de .skp só está disponível no navegador.'));
+    }
+    promessaOpenSkp = new Promise(function (resolve, reject) {
+      var base = global.POAM_VENDOR_BASE || 'vendor/';
+      if (base.charAt(base.length - 1) !== '/') base += '/';
+      var script = document.createElement('script');
+      script.src = base + 'openskp.bundle.js';
+      script.async = true;
+      script.setAttribute('data-poam-vendor', 'openskp');
+      script.onload = function () {
+        if (global.OpenSkp && global.OpenSkp.SkpFile) resolve(global.OpenSkp);
+        else reject(new Error('O leitor de .skp foi carregado, mas não foi inicializado corretamente.'));
+      };
+      script.onerror = function () {
+        promessaOpenSkp = null;
+        reject(new Error('Não foi possível carregar o leitor de .skp (vendor/openskp.bundle.js). Verifique se a pasta vendor acompanha a ferramenta web.'));
+      };
+      document.head.appendChild(script);
+    });
+    return promessaOpenSkp;
+  }
+
+  function corDeMaterialSkp(material) {
+    if (!material) return null;
+    var fator = material.pbrMetallicRoughness && material.pbrMetallicRoughness.baseColorFactor;
+    if (Array.isArray(fator) && fator.length >= 3) {
+      return hexDeNorm(linearParaSrgb(fator[0]), linearParaSrgb(fator[1]), linearParaSrgb(fator[2]));
+    }
+    if (Array.isArray(material.diffuse) && material.diffuse.length >= 3) {
+      return hexDeNorm(material.diffuse[0], material.diffuse[1], material.diffuse[2]);
+    }
+    return null;
+  }
+
+  function importarSkpCom(OpenSkp, buffer, nomeArquivo) {
+    var skp;
+    var cena;
+    try {
+      skp = OpenSkp.SkpFile.fromBuffer(buffer);
+      cena = typeof skp.buildScene === 'function' ? skp.buildScene() : OpenSkp.buildScene(buffer);
+    } catch (erro) {
+      throw new Error('Não foi possível ler o arquivo .skp (' + (erro && erro.message ? erro.message : 'formato não reconhecido') + '). Verifique se o arquivo não está corrompido ou protegido por senha.');
+    }
+    var construtor = criarConstrutor();
+    var primitivas = Array.isArray(cena.surfacePrimitives) && cena.surfacePrimitives.length
+      ? cena.surfacePrimitives
+      : (Array.isArray(cena.glbPrimitives) ? cena.glbPrimitives : []);
+    var materiais = Array.isArray(cena.gltfMaterials) ? cena.gltfMaterials : [];
+    var avisos = [];
+
+    primitivas.forEach(function (primitiva, indice) {
+      if (!primitiva || !primitiva.positions || !primitiva.positions.length) return;
+      var totalVertices = Math.floor(primitiva.positions.length / 3);
+      if (!totalVertices) return;
+      var posicoesMm = new Float32Array(totalVertices * 3);
+      var v;
+      for (v = 0; v < totalVertices; v += 1) {
+        posicoesMm[v * 3] = primitiva.positions[v * 3] * 1000;
+        posicoesMm[v * 3 + 1] = -primitiva.positions[v * 3 + 2] * 1000;
+        posicoesMm[v * 3 + 2] = primitiva.positions[v * 3 + 1] * 1000;
+      }
+      var indices = primitiva.indices && primitiva.indices.length
+        ? primitiva.indices
+        : (function () {
+          var sequencia = new Uint32Array(totalVertices);
+          for (var k = 0; k < totalVertices; k += 1) sequencia[k] = k;
+          return sequencia;
+        })();
+      var material = primitiva.materialIndex !== undefined && materiais[primitiva.materialIndex]
+        ? materiais[primitiva.materialIndex]
+        : null;
+      var nomeMaterial = material && material.name ? String(material.name) : 'Modelo';
+      var cor = corDeMaterialSkp(material) || corDaPaleta(nomeMaterial);
+      construtor.adicionarTriangulos(nomeMaterial, cor, posicoesMm, indices, primitiva.geomName || nomeMaterial);
+    });
+
+    var conjuntos = Array.isArray(cena.curveSets) ? cena.curveSets : [];
+    conjuntos.forEach(function (conjunto) {
+      var pontos = conjunto && (conjunto.pointsM || conjunto.points);
+      if (!Array.isArray(pontos) || pontos.length < 2) return;
+      var anterior = null;
+      pontos.forEach(function (ponto) {
+        if (!Array.isArray(ponto) || ponto.length < 3) {
+          anterior = null;
+          return;
+        }
+        var convertido = [ponto[0] * 1000, -ponto[2] * 1000, ponto[1] * 1000];
+        if (anterior) {
+          construtor.adicionarLinha(anterior[0], anterior[1], anterior[2], convertido[0], convertido[1], convertido[2]);
+        }
+        anterior = convertido;
+      });
+    });
+
+    if (!primitivas.length && !conjuntos.length) {
+      avisos.push('O arquivo .skp não contém superfícies ou curvas visíveis que possam ser exibidas.');
+    }
+
+    return criarPacoteMalha({
+      formato: 'skp',
+      arquivo: nomeArquivo,
+      unidadesOriginais: 'm (convertido para mm)',
+      avisos: avisos,
+      mensagemVazio: 'O arquivo .skp não contém geometria visível compatível.'
+    }, construtor);
+  }
+
+  /* ---------- Leitura de arquivos e API pública ---------- */
+
+  function lerTextoDeArquivo(arquivo) {
+    if (arquivo && typeof arquivo.text === 'function') return arquivo.text();
+    return new Promise(function (resolve, reject) {
+      var leitor = new FileReader();
+      leitor.onload = function () { resolve(String(leitor.result || '')); };
+      leitor.onerror = function () { reject(new Error('Não foi possível ler o arquivo selecionado.')); };
+      leitor.readAsText(arquivo);
+    });
+  }
+
+  function lerBufferDeArquivo(arquivo) {
+    if (arquivo && typeof arquivo.arrayBuffer === 'function') return arquivo.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var leitor = new FileReader();
+      leitor.onload = function () { resolve(leitor.result); };
+      leitor.onerror = function () { reject(new Error('Não foi possível ler o arquivo selecionado.')); };
+      leitor.readAsArrayBuffer(arquivo);
+    });
+  }
+
+  function importarArquivo(arquivo, opcoes) {
+    var cfg = opcoes || {};
+    var nome = arquivo && arquivo.name ? arquivo.name : 'modelo';
+    var ext = extensaoDe(nome);
+    if (ext === 'dwg') {
+      return Promise.reject(new Error('Arquivos .dwg são binários proprietários e não têm leitura direta confiável no navegador. Exporte o desenho como .dxf no seu programa de CAD e importe o .dxf aqui.'));
+    }
+    if (ext === 'cad') {
+      return Promise.reject(new Error('A extensão .cad não identifica um formato único. Exporte o modelo como .dxf, .skp, .obj, .stl, .gltf ou .glb e importe novamente.'));
+    }
+    if (!FORMATOS[ext]) {
+      return Promise.reject(new Error('Formato .' + (ext || '?') + ' não suportado. Formatos aceitos: .skp, .dxf, .obj, .stl, .gltf, .glb e .json (poam-modelo).'));
+    }
+    if (ext === 'json') {
+      return lerTextoDeArquivo(arquivo).then(function (texto) {
+        var bruto;
+        try {
+          bruto = JSON.parse(String(texto || '').replace(/^\uFEFF/, ''));
+        } catch (erro) {
+          throw new Error('Arquivo JSON inválido.');
+        }
+        if (!bruto || typeof bruto !== 'object' || bruto.formato !== 'poam-modelo') {
+          throw new Error('Este JSON não é um modelo POAM (poam-modelo v1). Para backup de catálogo, peças e biblioteca, use "Importar dados".');
+        }
+        return bruto;
+      });
+    }
+    if (ext === 'obj' || ext === 'dxf' || ext === 'gltf') {
+      return lerTextoDeArquivo(arquivo).then(function (texto) {
+        if (ext === 'obj') return importarObj(texto, nome);
+        if (ext === 'dxf') return importarDxf(texto, nome);
+        try {
+          return importarGltf(JSON.parse(texto.replace(/^\uFEFF/, '')), nome, null);
+        } catch (erro) {
+          if (erro instanceof SyntaxError) throw new Error('Arquivo glTF inválido: JSON malformado.');
+          throw erro;
+        }
+      });
+    }
+    return lerBufferDeArquivo(arquivo).then(function (buffer) {
+      if (ext === 'stl') return importarStl(buffer, nome);
+      if (ext === 'glb') {
+        var partes = separarGlb(buffer);
+        return importarGltf(partes.json, nome, partes.bin);
+      }
+      if (ext === 'skp') {
+        var leitor = cfg.OpenSkp ? Promise.resolve(cfg.OpenSkp) : carregarOpenSkp();
+        return leitor.then(function (OpenSkp) {
+          return importarSkpCom(OpenSkp, buffer, nome);
+        });
+      }
+      throw new Error('Formato não suportado.');
+    });
+  }
+
+  function decodificarMalha(malha) {
+    if (!malha || typeof malha !== 'object') return null;
+    if (!malha.v || !malha.i || !Array.isArray(malha.min) || !Array.isArray(malha.max)) return null;
+    try {
+      var bytesV = base64ParaBytes(malha.v);
+      var dvV = new DataView(bytesV.buffer, bytesV.byteOffset, bytesV.byteLength);
+      var totalVertices = Math.floor(dvV.byteLength / 6);
+      if (!totalVertices) return null;
+      var minimo = [Number(malha.min[0]), Number(malha.min[1]), Number(malha.min[2])];
+      var maximo = [Number(malha.max[0]), Number(malha.max[1]), Number(malha.max[2])];
+      var faixas = [maximo[0] - minimo[0], maximo[1] - minimo[1], maximo[2] - minimo[2]];
+      var posicoes = new Float32Array(totalVertices * 3);
+      var i;
+      var k;
+      for (i = 0; i < totalVertices; i += 1) {
+        for (k = 0; k < 3; k += 1) {
+          var q = dvV.getUint16((i * 3 + k) * 2, true);
+          posicoes[(i * 3) + k] = minimo[k] + ((q / 65535) * faixas[k]);
+        }
+      }
+      var bytesI = base64ParaBytes(malha.i);
+      var dvI = new DataView(bytesI.buffer, bytesI.byteOffset, bytesI.byteLength);
+      var usar32 = malha.i32 === true;
+      var tamanho = usar32 ? 4 : 2;
+      var totalIndices = Math.floor(dvI.byteLength / tamanho);
+      var indices = new Uint32Array(totalIndices);
+      for (i = 0; i < totalIndices; i += 1) {
+        indices[i] = usar32 ? dvI.getUint32(i * 4, true) : dvI.getUint16(i * 2, true);
+      }
+      return {
+        posicoes: posicoes,
+        indices: indices,
+        vertices: totalVertices,
+        tris: Math.floor(totalIndices / 3)
+      };
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  global.PoamImporters = {
+    versao: '1.0.0',
+    formatos: FORMATOS,
+    limites: { triangulos: LIMITE_TRIANGULOS, linhas: LIMITE_LINHAS },
+    importarArquivo: importarArquivo,
+    importarObj: importarObj,
+    importarStl: importarStl,
+    importarGltf: importarGltf,
+    importarDxf: importarDxf,
+    importarSkpCom: importarSkpCom,
+    separarGlb: separarGlb,
+    carregarOpenSkp: carregarOpenSkp,
+    decodificarMalha: decodificarMalha,
+    corDaPaleta: corDaPaleta
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (global) {
+  'use strict';
+
   var FOV = 40 * Math.PI / 180;
+  var LIMITE_TRIANGULOS_2D = 20000;
+  var LIMITE_ARESTAS_2D = 6000;
+  var LIMITE_ARESTAS_WEBGL = 140000;
   var PALETA = [
     '#d8b27c', '#c6935c', '#e2c698', '#b38558', '#c9a06b',
     '#9f7d57', '#d6c19e', '#ba915f', '#8f7252', '#e6d2ae'
@@ -1482,6 +2832,11 @@ td.actions-cell { white-space: nowrap; }
   function numero(valor) {
     var n = Number(valor);
     return isFinite(n) ? n : 0;
+  }
+
+  function formatarInteiro(valor) {
+    var n = Math.round(numero(valor));
+    try { return n.toLocaleString('pt-BR'); } catch (erro) { return String(n); }
   }
 
   function vetor3(valor) {
@@ -1542,12 +2897,27 @@ td.actions-cell { white-space: nowrap; }
     return [(valor >> 16) & 255, (valor >> 8) & 255, valor & 255];
   }
 
+  function rgb01(hex) {
+    var c = rgb(hex);
+    return [c[0] / 255, c[1] / 255, c[2] / 255];
+  }
+
   function sombrear(hex, fator) {
     var c = rgb(hex);
     var f = Math.max(0.35, Math.min(1.15, fator));
     return 'rgb(' + Math.round(Math.min(255, c[0] * f)) + ',' +
       Math.round(Math.min(255, c[1] * f)) + ',' +
       Math.round(Math.min(255, c[2] * f)) + ')';
+  }
+
+  var cacheSombreamento = {};
+  function corSombreada(hex, fator) {
+    var nivel = Math.round(Math.max(0.3, Math.min(1.2, fator)) * 20);
+    var chave = String(hex) + '|' + nivel;
+    if (!Object.prototype.hasOwnProperty.call(cacheSombreamento, chave)) {
+      cacheSombreamento[chave] = sombrear(hex, nivel / 20);
+    }
+    return cacheSombreamento[chave];
   }
 
   function montarCaixa(centro, tamanho, eixos) {
@@ -1599,6 +2969,78 @@ td.actions-cell { white-space: nowrap; }
     return montarCaixa(centroCaixa, largura, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
   }
 
+  function base64ParaBytes(texto) {
+    var bin = atob(String(texto || ''));
+    var saida = new Uint8Array(bin.length);
+    var i;
+    for (i = 0; i < bin.length; i += 1) saida[i] = bin.charCodeAt(i);
+    return saida;
+  }
+
+  function decodificarMalha(malha) {
+    if (!malha || typeof malha !== 'object') return null;
+    if (malha.v && malha.i && Array.isArray(malha.min) && Array.isArray(malha.max)) {
+      try {
+        var bytesV = base64ParaBytes(malha.v);
+        var dvV = new DataView(bytesV.buffer, bytesV.byteOffset, bytesV.byteLength);
+        var totalVertices = Math.floor(dvV.byteLength / 6);
+        if (!totalVertices) return null;
+        var minimo = [Number(malha.min[0]), Number(malha.min[1]), Number(malha.min[2])];
+        var maximo = [Number(malha.max[0]), Number(malha.max[1]), Number(malha.max[2])];
+        if (!minimo.every(isFinite) || !maximo.every(isFinite)) return null;
+        var faixas = [maximo[0] - minimo[0], maximo[1] - minimo[1], maximo[2] - minimo[2]];
+        var posicoes = new Float32Array(totalVertices * 3);
+        var i;
+        var k;
+        for (i = 0; i < totalVertices; i += 1) {
+          for (k = 0; k < 3; k += 1) {
+            var q = dvV.getUint16(((i * 3) + k) * 2, true);
+            posicoes[(i * 3) + k] = minimo[k] + ((q / 65535) * faixas[k]);
+          }
+        }
+        var bytesI = base64ParaBytes(malha.i);
+        var dvI = new DataView(bytesI.buffer, bytesI.byteOffset, bytesI.byteLength);
+        var usar32 = malha.i32 === true;
+        var tamanho = usar32 ? 4 : 2;
+        var totalIndices = Math.floor(dvI.byteLength / tamanho);
+        var indices = new Uint32Array(totalIndices);
+        for (i = 0; i < totalIndices; i += 1) {
+          var bruto = usar32 ? dvI.getUint32(i * 4, true) : dvI.getUint16(i * 2, true);
+          indices[i] = bruto < totalVertices ? bruto : 0;
+        }
+        return {
+          posicoes: posicoes,
+          indices: indices,
+          vertices: totalVertices,
+          tris: Math.floor(totalIndices / 3)
+        };
+      } catch (erro) {
+        return null;
+      }
+    }
+    if (Array.isArray(malha.posicoes) && Array.isArray(malha.indices)) {
+      var pos = new Float32Array(malha.posicoes.length);
+      var j;
+      for (j = 0; j < pos.length; j += 1) {
+        var n = Number(malha.posicoes[j]);
+        pos[j] = isFinite(n) ? n : 0;
+      }
+      var totalV = Math.floor(pos.length / 3);
+      var idx = new Uint32Array(malha.indices.length);
+      for (j = 0; j < idx.length; j += 1) {
+        var valor = Math.floor(Number(malha.indices[j]));
+        idx[j] = valor >= 0 && valor < totalV ? valor : 0;
+      }
+      return {
+        posicoes: pos,
+        indices: idx,
+        vertices: totalV,
+        tris: Math.floor(idx.length / 3)
+      };
+    }
+    return null;
+  }
+
   function limitesDasCaixas(caixas) {
     var minimo = [Infinity, Infinity, Infinity];
     var maximo = [-Infinity, -Infinity, -Infinity];
@@ -1614,19 +3056,244 @@ td.actions-cell { white-space: nowrap; }
     return { min: minimo, max: maximo };
   }
 
+  function montarCena(dados) {
+    var pecasOriginais = Array.isArray(dados.pecas) ? dados.pecas : [];
+    var gruposOriginais = Array.isArray(dados.grupos) ? dados.grupos : [];
+    var malhasOriginais = Array.isArray(dados.malhas) ? dados.malhas : [];
+    var linhasOriginais = Array.isArray(dados.linhas) ? dados.linhas : [];
+
+    var caixas = [];
+    pecasOriginais.forEach(function (peca) {
+      if (!peca || typeof peca !== 'object') return;
+      var caixa = caixaDaGeometria(peca.geometria);
+      if (!caixa) return;
+      var estrutura = peca.tipo === 'estrutura';
+      caixas.push({
+        nomeMaterial: estrutura ? 'Estrutura' : (peca.material || 'Sem material'),
+        cor: estrutura ? '#8a9a92' : corDoMaterial(peca.material),
+        alpha: estrutura ? 0.72 : 1,
+        eixos: caixa.eixos,
+        vertices: caixa.vertices
+      });
+    });
+
+    var grupos = [];
+    gruposOriginais.forEach(function (grupo) {
+      if (!grupo || typeof grupo !== 'object') return;
+      var caixa = caixaDaGeometria(grupo.geometria);
+      if (!caixa) return;
+      grupos.push({ eixos: caixa.eixos, vertices: caixa.vertices });
+    });
+
+    var malhas = [];
+    malhasOriginais.forEach(function (item) {
+      var decodificada = decodificarMalha(item);
+      if (!decodificada || !decodificada.tris) return;
+      var nome = String(item.nome || item.material || 'Modelo');
+      var material = String(item.material || nome);
+      malhas.push({
+        nome: nome,
+        material: material,
+        cor: item.cor || corDaPaletaVisualizador(material),
+        posicoes: decodificada.posicoes,
+        indices: decodificada.indices,
+        vertices: decodificada.vertices,
+        tris: decodificada.tris
+      });
+    });
+
+    var linhas = [];
+    for (var i = 0; i + 5 < linhasOriginais.length; i += 6) {
+      for (var k = 0; k < 6; k += 1) {
+        var n = Number(linhasOriginais[i + k]);
+        linhas.push(isFinite(n) ? n : 0);
+      }
+    }
+    var linhasTipadas = linhas.length ? new Float32Array(linhas) : null;
+
+    var limites = null;
+    if (dados.caixa && typeof dados.caixa === 'object') {
+      var cMin = vetor3(dados.caixa.min);
+      var cMax = vetor3(dados.caixa.max);
+      if (cMin && cMax && (cMax[0] > cMin[0] || cMax[1] > cMin[1] || cMax[2] > cMin[2] || caixas.length || malhas.length || linhas.length)) {
+        limites = { min: cMin, max: cMax };
+      }
+    }
+    if (!limites) {
+      var minimo = [Infinity, Infinity, Infinity];
+      var maximo = [-Infinity, -Infinity, -Infinity];
+      function acumular(p) {
+        for (var e = 0; e < 3; e += 1) {
+          if (p[e] < minimo[e]) minimo[e] = p[e];
+          if (p[e] > maximo[e]) maximo[e] = p[e];
+        }
+      }
+      caixas.concat(grupos).forEach(function (item) {
+        item.vertices.forEach(acumular);
+      });
+      malhas.forEach(function (m) {
+        for (var e = 0; e < 3; e += 1) {
+          var mn = Infinity;
+          var mx = -Infinity;
+          for (var v = e; v < m.posicoes.length; v += 3) {
+            if (m.posicoes[v] < mn) mn = m.posicoes[v];
+            if (m.posicoes[v] > mx) mx = m.posicoes[v];
+          }
+          if (mn < minimo[e]) minimo[e] = mn;
+          if (mx > maximo[e]) maximo[e] = mx;
+        }
+      });
+      for (var l = 0; l + 2 < linhas.length; l += 3) {
+        acumular([linhas[l], linhas[l + 1], linhas[l + 2]]);
+      }
+      if (isFinite(minimo[0]) && isFinite(maximo[0])) limites = { min: minimo, max: maximo };
+    }
+
+    var mapa = {};
+    var ordem = [];
+    function registrarLegenda(nome, cor, ehMalha, quantidade) {
+      var chave = String(nome || 'Sem material');
+      if (!Object.prototype.hasOwnProperty.call(mapa, chave)) {
+        mapa[chave] = { nome: chave, cor: cor, caixas: 0, tris: 0 };
+        ordem.push(chave);
+      }
+      if (ehMalha) mapa[chave].tris += quantidade;
+      else mapa[chave].caixas += quantidade;
+      if (!mapa[chave].cor && cor) mapa[chave].cor = cor;
+    }
+    caixas.forEach(function (item) { registrarLegenda(item.nomeMaterial, item.cor, false, 1); });
+    malhas.forEach(function (item) { registrarLegenda(item.material, item.cor, true, item.tris); });
+
+    var legenda = ordem.slice(0, 14).map(function (chave) {
+      var item = mapa[chave];
+      var partes = [];
+      if (item.caixas) partes.push(item.caixas + (item.caixas === 1 ? ' peça' : ' peças'));
+      if (item.tris) partes.push(formatarInteiro(item.tris) + ' tri');
+      return {
+        nome: item.nome,
+        cor: item.cor,
+        texto: item.nome + (partes.length ? ' (' + partes.join(' · ') + ')' : '')
+      };
+    });
+    if (ordem.length > 14) {
+      legenda.push({ nome: '', cor: null, texto: '+' + (ordem.length - 14) + ' outro(s) material(is)' });
+    }
+
+    var totalTriangulos = 0;
+    malhas.forEach(function (m) { totalTriangulos += m.tris; });
+
+    return {
+      caixas: caixas,
+      grupos: grupos,
+      malhas: malhas,
+      linhas: linhasTipadas,
+      totalLinhas: Math.floor(linhas.length / 6),
+      totalTriangulos: totalTriangulos,
+      legenda: legenda,
+      limites: limites,
+      temGeometria: !!(caixas.length || grupos.length || malhas.length || linhas.length)
+    };
+  }
+
+  function corDaPaletaVisualizador(nome) {
+    return corDoMaterial(nome);
+  }
+
+  function obterContextoWebgl(canvas) {
+    if (typeof canvas.getContext !== 'function') return null;
+    var opcoes = { alpha: true, antialias: true, depth: true, premultipliedAlpha: false };
+    try {
+      return canvas.getContext('webgl', opcoes) || canvas.getContext('experimental-webgl', opcoes);
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  var SHADER_SOLIDO_VERT = [
+    'precision highp float;',
+    'attribute vec3 aPos;',
+    'attribute vec3 aNormal;',
+    'attribute vec3 aCor;',
+    'uniform vec3 uOlho;',
+    'uniform vec3 uFrente;',
+    'uniform vec3 uDireita;',
+    'uniform vec3 uCima;',
+    'uniform vec3 uLuz;',
+    'uniform float uFocoX;',
+    'uniform float uFocoY;',
+    'uniform float uA;',
+    'uniform float uB;',
+    'varying vec3 vCor;',
+    'void main() {',
+    '  vec3 rel = aPos - uOlho;',
+    '  float w = dot(rel, uFrente);',
+    '  float x = dot(rel, uDireita) * uFocoX;',
+    '  float y = dot(rel, uCima) * uFocoY;',
+    '  vec3 n = normalize(aNormal);',
+    '  float dif = abs(dot(n, uLuz));',
+    '  vCor = aCor * (0.58 + 0.42 * dif);',
+    '  gl_Position = vec4(x, y, w * uA - uB, w);',
+    '}'
+  ].join('\n');
+
+  var SHADER_SOLIDO_FRAG = [
+    'precision mediump float;',
+    'varying vec3 vCor;',
+    'void main() {',
+    '  gl_FragColor = vec4(vCor, 1.0);',
+    '}'
+  ].join('\n');
+
+  var SHADER_LINHA_VERT = [
+    'precision highp float;',
+    'attribute vec3 aPos;',
+    'attribute vec4 aCor;',
+    'uniform vec3 uOlho;',
+    'uniform vec3 uFrente;',
+    'uniform vec3 uDireita;',
+    'uniform vec3 uCima;',
+    'uniform float uFocoX;',
+    'uniform float uFocoY;',
+    'uniform float uA;',
+    'uniform float uB;',
+    'varying vec4 vCor;',
+    'void main() {',
+    '  vec3 rel = aPos - uOlho;',
+    '  float w = dot(rel, uFrente);',
+    '  float x = dot(rel, uDireita) * uFocoX;',
+    '  float y = dot(rel, uCima) * uFocoY;',
+    '  vCor = aCor;',
+    '  gl_Position = vec4(x, y, w * uA - uB, w);',
+    '}'
+  ].join('\n');
+
+  var SHADER_LINHA_FRAG = [
+    'precision mediump float;',
+    'varying vec4 vCor;',
+    'void main() {',
+    '  gl_FragColor = vCor;',
+    '}'
+  ].join('\n');
+
   function criar(canvas, opcoes) {
     if (!canvas || !canvas.getContext) return null;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return null;
     var cfg = opcoes || {};
     var vazioEl = cfg.empty || null;
     var legendaEl = cfg.legend || null;
 
+    var gl = cfg.force2d ? null : obterContextoWebgl(canvas);
+    var ctx2d = null;
+    if (!gl) {
+      ctx2d = canvas.getContext('2d');
+      if (!ctx2d) return null;
+    }
+
     var estado = {
-      pecas: [],
-      grupos: [],
-      mostrarGrupos: true,
+      cena: null,
       assinatura: '',
+      ultimoModelo: null,
+      mostrarGrupos: true,
+      modo: 'solido',
       largura: 0,
       altura: 0,
       dpr: 1,
@@ -1636,12 +3303,397 @@ td.actions-cell { white-space: nowrap; }
       distancia: 3000,
       casa: null,
       arrastando: false,
-      modo: '',
+      modoArrasto: '',
       ultimoX: 0,
       ultimoY: 0,
       ultimaPinch: 0,
-      ponteiros: {}
+      ponteiros: {},
+      desenhoPendente: false,
+      ultimoFrame: 0,
+      glPerdido: false
     };
+
+    /* ---------- WebGL ---------- */
+    var glProgramaSolido = null;
+    var glProgramaLinha = null;
+    var glLocSolido = null;
+    var glLocLinha = null;
+    var glBufferTri = null;
+    var glBufferGrupos = null;
+    var glBufferLinhasImportadas = null;
+    var glBufferArestas = null;
+    var glBuffersInvalidos = true;
+    var glArestasProntas = false;
+    var glContagemTri = 0;
+    var glContagemGrupos = 0;
+    var glContagemLinhasImportadas = 0;
+    var glContagemArestas = 0;
+    var glContextoPerdido = false;
+
+    function compilar(tipo, fonte) {
+      var shader = gl.createShader(tipo);
+      gl.shaderSource(shader, fonte);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        var log = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error('Falha ao compilar shader: ' + log);
+      }
+      return shader;
+    }
+
+    function criarPrograma(fonteVert, fonteFrag) {
+      var vs = compilar(gl.VERTEX_SHADER, fonteVert);
+      var fs = compilar(gl.FRAGMENT_SHADER, fonteFrag);
+      var programa = gl.createProgram();
+      gl.attachShader(programa, vs);
+      gl.attachShader(programa, fs);
+      gl.linkProgram(programa);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) {
+        var log = gl.getProgramInfoLog(programa);
+        gl.deleteProgram(programa);
+        throw new Error('Falha ao linkar shader: ' + log);
+      }
+      return programa;
+    }
+
+    function inicializarWebgl() {
+      glProgramaSolido = criarPrograma(SHADER_SOLIDO_VERT, SHADER_SOLIDO_FRAG);
+      glProgramaLinha = criarPrograma(SHADER_LINHA_VERT, SHADER_LINHA_FRAG);
+      glLocSolido = {
+        aPos: gl.getAttribLocation(glProgramaSolido, 'aPos'),
+        aNormal: gl.getAttribLocation(glProgramaSolido, 'aNormal'),
+        aCor: gl.getAttribLocation(glProgramaSolido, 'aCor'),
+        uOlho: gl.getUniformLocation(glProgramaSolido, 'uOlho'),
+        uFrente: gl.getUniformLocation(glProgramaSolido, 'uFrente'),
+        uDireita: gl.getUniformLocation(glProgramaSolido, 'uDireita'),
+        uCima: gl.getUniformLocation(glProgramaSolido, 'uCima'),
+        uLuz: gl.getUniformLocation(glProgramaSolido, 'uLuz'),
+        uFocoX: gl.getUniformLocation(glProgramaSolido, 'uFocoX'),
+        uFocoY: gl.getUniformLocation(glProgramaSolido, 'uFocoY'),
+        uA: gl.getUniformLocation(glProgramaSolido, 'uA'),
+        uB: gl.getUniformLocation(glProgramaSolido, 'uB')
+      };
+      glLocLinha = {
+        aPos: gl.getAttribLocation(glProgramaLinha, 'aPos'),
+        aCor: gl.getAttribLocation(glProgramaLinha, 'aCor'),
+        uOlho: gl.getUniformLocation(glProgramaLinha, 'uOlho'),
+        uFrente: gl.getUniformLocation(glProgramaLinha, 'uFrente'),
+        uDireita: gl.getUniformLocation(glProgramaLinha, 'uDireita'),
+        uCima: gl.getUniformLocation(glProgramaLinha, 'uCima'),
+        uFocoX: gl.getUniformLocation(glProgramaLinha, 'uFocoX'),
+        uFocoY: gl.getUniformLocation(glProgramaLinha, 'uFocoY'),
+        uA: gl.getUniformLocation(glProgramaLinha, 'uA'),
+        uB: gl.getUniformLocation(glProgramaLinha, 'uB')
+      };
+      glBuffersInvalidos = true;
+    }
+
+    function liberarBuffersGl() {
+      if (!gl) return;
+      [glBufferTri, glBufferGrupos, glBufferLinhasImportadas, glBufferArestas].forEach(function (buffer) {
+        if (buffer) gl.deleteBuffer(buffer);
+      });
+      glBufferTri = null;
+      glBufferGrupos = null;
+      glBufferLinhasImportadas = null;
+      glBufferArestas = null;
+      glContagemTri = 0;
+      glContagemGrupos = 0;
+      glContagemLinhasImportadas = 0;
+      glContagemArestas = 0;
+      glBuffersInvalidos = true;
+      glArestasProntas = false;
+    }
+
+    function criarBufferGl(dados) {
+      var buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW);
+      return buffer;
+    }
+
+    function construirTriangulosGl(cena) {
+      var totalTris = cena.caixas.length * 12;
+      cena.malhas.forEach(function (m) { totalTris += m.tris; });
+      if (!totalTris) return null;
+      var dados = new Float32Array(totalTris * 3 * 9);
+      var cursor = 0;
+      function empurrar(x, y, z, nx, ny, nz, r, g, b) {
+        dados[cursor] = x; dados[cursor + 1] = y; dados[cursor + 2] = z;
+        dados[cursor + 3] = nx; dados[cursor + 4] = ny; dados[cursor + 5] = nz;
+        dados[cursor + 6] = r; dados[cursor + 7] = g; dados[cursor + 8] = b;
+        cursor += 9;
+      }
+      cena.caixas.forEach(function (item) {
+        var cor = rgb01(item.cor);
+        FACES.forEach(function (face) {
+          var eixo = item.eixos[face.eixo];
+          var normal = normalizar([eixo[0] * face.sinal, eixo[1] * face.sinal, eixo[2] * face.sinal]);
+          var ordem = [0, 1, 2, 0, 2, 3];
+          ordem.forEach(function (indiceLocal) {
+            var ponto = item.vertices[face.indices[indiceLocal]];
+            empurrar(ponto[0], ponto[1], ponto[2], normal[0], normal[1], normal[2], cor[0], cor[1], cor[2]);
+          });
+        });
+      });
+      cena.malhas.forEach(function (malha) {
+        var cor = rgb01(malha.cor);
+        var pos = malha.posicoes;
+        var idx = malha.indices;
+        var totalT = Math.floor(idx.length / 3);
+        var t;
+        for (t = 0; t < totalT; t += 1) {
+          var i0 = idx[t * 3];
+          var i1 = idx[t * 3 + 1];
+          var i2 = idx[t * 3 + 2];
+          var ax = pos[i0 * 3]; var ay = pos[i0 * 3 + 1]; var az = pos[i0 * 3 + 2];
+          var bx = pos[i1 * 3]; var by = pos[i1 * 3 + 1]; var bz = pos[i1 * 3 + 2];
+          var cx = pos[i2 * 3]; var cy = pos[i2 * 3 + 1]; var cz = pos[i2 * 3 + 2];
+          var ux = bx - ax; var uy = by - ay; var uz = bz - az;
+          var vx = cx - ax; var vy = cy - ay; var vz = cz - az;
+          var nx = (uy * vz) - (uz * vy);
+          var ny = (uz * vx) - (ux * vz);
+          var nz = (ux * vy) - (uy * vx);
+          var comprimento = Math.sqrt((nx * nx) + (ny * ny) + (nz * nz));
+          if (comprimento > 1e-12) {
+            nx /= comprimento; ny /= comprimento; nz /= comprimento;
+          } else {
+            nx = 0; ny = 0; nz = 1;
+          }
+          empurrar(ax, ay, az, nx, ny, nz, cor[0], cor[1], cor[2]);
+          empurrar(bx, by, bz, nx, ny, nz, cor[0], cor[1], cor[2]);
+          empurrar(cx, cy, cz, nx, ny, nz, cor[0], cor[1], cor[2]);
+        }
+      });
+      return { dados: dados, vertices: totalTris * 3 };
+    }
+
+    function construirLinhasGl(entradas, comAlfa) {
+      if (!entradas.length) return null;
+      var dados = new Float32Array(entradas.length * 7);
+      var cursor = 0;
+      entradas.forEach(function (item) {
+        dados[cursor] = item.pos[0]; dados[cursor + 1] = item.pos[1]; dados[cursor + 2] = item.pos[2];
+        dados[cursor + 3] = item.cor[0]; dados[cursor + 4] = item.cor[1]; dados[cursor + 5] = item.cor[2];
+        dados[cursor + 6] = comAlfa ? item.cor[3] : 1;
+        cursor += 7;
+      });
+      return { dados: dados, vertices: entradas.length };
+    }
+
+    function montarBufferGruposGl(cena) {
+      var entradas = [];
+      var cor = [0.14, 0.36, 0.27, 0.5];
+      cena.grupos.forEach(function (grupo) {
+        ARESTAS.forEach(function (aresta) {
+          entradas.push({ pos: grupo.vertices[aresta[0]], cor: cor });
+          entradas.push({ pos: grupo.vertices[aresta[1]], cor: cor });
+        });
+      });
+      var pacote = construirLinhasGl(entradas, true);
+      if (!pacote) return null;
+      glContagemGrupos = pacote.vertices;
+      return criarBufferGl(pacote.dados);
+    }
+
+    function montarBufferLinhasImportadasGl(cena) {
+      if (!cena.linhas || !cena.linhas.length) return null;
+      var entradas = [];
+      var cor = [0.16, 0.33, 0.27, 0.9];
+      for (var i = 0; i + 5 < cena.linhas.length; i += 6) {
+        entradas.push({ pos: [cena.linhas[i], cena.linhas[i + 1], cena.linhas[i + 2]], cor: cor });
+        entradas.push({ pos: [cena.linhas[i + 3], cena.linhas[i + 4], cena.linhas[i + 5]], cor: cor });
+      }
+      var pacote = construirLinhasGl(entradas, true);
+      if (!pacote) return null;
+      glContagemLinhasImportadas = pacote.vertices;
+      return criarBufferGl(pacote.dados);
+    }
+
+    function montarBufferArestasGl(cena) {
+      var entradas = [];
+      cena.caixas.forEach(function (item) {
+        var base = rgb01(item.cor);
+        var cor = [base[0] * 0.55, base[1] * 0.55, base[2] * 0.55, 0.95];
+        ARESTAS.forEach(function (aresta) {
+          entradas.push({ pos: item.vertices[aresta[0]], cor: cor });
+          entradas.push({ pos: item.vertices[aresta[1]], cor: cor });
+        });
+      });
+      var totalArestas = cena.caixas.length * 12;
+      cena.malhas.forEach(function (malha) {
+        if (totalArestas >= LIMITE_ARESTAS_WEBGL) return;
+        var base = rgb01(malha.cor);
+        var cor = [base[0] * 0.55, base[1] * 0.55, base[2] * 0.55, 0.85];
+        var pos = malha.posicoes;
+        var idx = malha.indices;
+        var totalT = Math.floor(idx.length / 3);
+        var vistas = {};
+        var t;
+        for (t = 0; t < totalT && totalArestas < LIMITE_ARESTAS_WEBGL; t += 1) {
+          var a = idx[t * 3];
+          var b = idx[t * 3 + 1];
+          var c = idx[t * 3 + 2];
+          var pares = [[a, b], [b, c], [c, a]];
+          for (var p = 0; p < 3; p += 1) {
+            var i0 = pares[p][0];
+            var i1 = pares[p][1];
+            if (i0 === i1) continue;
+            var menor = i0 < i1 ? i0 : i1;
+            var maior = i0 < i1 ? i1 : i0;
+            var chave = (menor * 1048576) + maior;
+            if (vistas[chave]) continue;
+            vistas[chave] = true;
+            if (totalArestas >= LIMITE_ARESTAS_WEBGL) break;
+            entradas.push({ pos: [pos[menor * 3], pos[menor * 3 + 1], pos[menor * 3 + 2]], cor: cor });
+            entradas.push({ pos: [pos[maior * 3], pos[maior * 3 + 1], pos[maior * 3 + 2]], cor: cor });
+            totalArestas += 1;
+          }
+        }
+      });
+      if (!entradas.length) return null;
+      var pacote = construirLinhasGl(entradas, true);
+      if (!pacote) return null;
+      glContagemArestas = pacote.vertices;
+      return criarBufferGl(pacote.dados);
+    }
+
+    function prepararGeometriaGl() {
+      if (!gl || glContextoPerdido) return;
+      if (!glProgramaSolido) {
+        try { inicializarWebgl(); } catch (erro) { gl = null; return; }
+      }
+      liberarBuffersGl();
+      var cena = estado.cena;
+      if (!cena || !cena.temGeometria) return;
+      var pacoteTri = construirTriangulosGl(cena);
+      if (pacoteTri) {
+        glBufferTri = criarBufferGl(pacoteTri.dados);
+        glContagemTri = pacoteTri.vertices;
+      }
+      glBufferGrupos = montarBufferGruposGl(cena);
+      glBufferLinhasImportadas = montarBufferLinhasImportadasGl(cena);
+      glBuffersInvalidos = false;
+    }
+
+    function garantirArestasGl() {
+      if (!gl || !estado.cena) return;
+      if (glArestasProntas) return;
+      glArestasProntas = true;
+      glBufferArestas = montarBufferArestasGl(estado.cena);
+    }
+
+    function desenharGl() {
+      if (!gl) return;
+      if (glContextoPerdido) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      var cena = estado.cena;
+      if (!cena || !cena.temGeometria) return;
+      if (glBuffersInvalidos) prepararGeometriaGl();
+      if (!glProgramaSolido) return;
+
+      var cam = camera();
+      var foco = (estado.altura / 2) / Math.tan(FOV / 2);
+      var meiaLargura = Math.max(1, estado.largura / 2);
+      var meiaAltura = Math.max(1, estado.altura / 2);
+      var focoX = foco / meiaLargura;
+      var focoY = foco / meiaAltura;
+      var luz = normalizar([
+        cam.direita[0] * 0.35 + cam.cima[0] * 0.55 - cam.frente[0] * 0.75,
+        cam.direita[1] * 0.35 + cam.cima[1] * 0.55 - cam.frente[1] * 0.75,
+        cam.direita[2] * 0.35 + cam.cima[2] * 0.55 - cam.frente[2] * 0.75
+      ]);
+      var raio = estado.casa ? estado.casa.raio : 3000;
+      var perto = Math.max(0.5, estado.distancia * 0.001);
+      var longe = estado.distancia * 6 + raio * 8;
+      var coefA = (longe + perto) / (longe - perto);
+      var coefB = (2 * longe * perto) / (longe - perto);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.disable(gl.CULL_FACE);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+
+      function usarUniformsCamera(loc, comLuz) {
+        gl.uniform3f(loc.uOlho, cam.olho[0], cam.olho[1], cam.olho[2]);
+        gl.uniform3f(loc.uFrente, cam.frente[0], cam.frente[1], cam.frente[2]);
+        gl.uniform3f(loc.uDireita, cam.direita[0], cam.direita[1], cam.direita[2]);
+        gl.uniform3f(loc.uCima, cam.cima[0], cam.cima[1], cam.cima[2]);
+        gl.uniform1f(loc.uFocoX, focoX);
+        gl.uniform1f(loc.uFocoY, focoY);
+        gl.uniform1f(loc.uA, coefA);
+        gl.uniform1f(loc.uB, coefB);
+        if (comLuz) gl.uniform3f(loc.uLuz, luz[0], luz[1], luz[2]);
+      }
+
+      function desligarAtributos() {
+        gl.disableVertexAttribArray(0);
+        gl.disableVertexAttribArray(1);
+        gl.disableVertexAttribArray(2);
+      }
+
+      function desenharTriangulos() {
+        if (!glBufferTri || !glContagemTri) return;
+        gl.useProgram(glProgramaSolido);
+        usarUniformsCamera(glLocSolido, true);
+        gl.bindBuffer(gl.ARRAY_BUFFER, glBufferTri);
+        var passo = 9 * 4;
+        gl.enableVertexAttribArray(glLocSolido.aPos);
+        gl.vertexAttribPointer(glLocSolido.aPos, 3, gl.FLOAT, false, passo, 0);
+        gl.enableVertexAttribArray(glLocSolido.aNormal);
+        gl.vertexAttribPointer(glLocSolido.aNormal, 3, gl.FLOAT, false, passo, 12);
+        gl.enableVertexAttribArray(glLocSolido.aCor);
+        gl.vertexAttribPointer(glLocSolido.aCor, 3, gl.FLOAT, false, passo, 24);
+        gl.drawArrays(gl.TRIANGLES, 0, glContagemTri);
+        desligarAtributos();
+      }
+
+      function desenharLinhas(buffer, contagem, comBlend, semProfundidade) {
+        if (!buffer || !contagem) return;
+        gl.useProgram(glProgramaLinha);
+        usarUniformsCamera(glLocLinha, false);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        var passo = 7 * 4;
+        gl.enableVertexAttribArray(glLocLinha.aPos);
+        gl.vertexAttribPointer(glLocLinha.aPos, 3, gl.FLOAT, false, passo, 0);
+        gl.enableVertexAttribArray(glLocLinha.aCor);
+        gl.vertexAttribPointer(glLocLinha.aCor, 4, gl.FLOAT, false, passo, 12);
+        if (comBlend) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        } else {
+          gl.disable(gl.BLEND);
+        }
+        if (semProfundidade) gl.depthMask(false);
+        gl.drawArrays(gl.LINES, 0, contagem);
+        if (semProfundidade) gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        desligarAtributos();
+      }
+
+      if (estado.modo === 'aramado') {
+        garantirArestasGl();
+        desenharLinhas(glBufferArestas, glContagemArestas, true, false);
+        desenharLinhas(glBufferLinhasImportadas, glContagemLinhasImportadas, true, false);
+        if (estado.mostrarGrupos) desenharLinhas(glBufferGrupos, glContagemGrupos, true, false);
+      } else {
+        desenharTriangulos();
+        if (estado.modo === 'solido' && estado.cena.totalTriangulos === 0) {
+          garantirArestasGl();
+          desenharLinhas(glBufferArestas, glContagemArestas, true, false);
+        }
+        desenharLinhas(glBufferLinhasImportadas, glContagemLinhasImportadas, true, false);
+        if (estado.mostrarGrupos) desenharLinhas(glBufferGrupos, glContagemGrupos, true, true);
+      }
+    }
+
+    /* ---------- Canvas 2D (fallback) ---------- */
 
     function mostrarVazio(mensagem) {
       if (!vazioEl) return;
@@ -1694,12 +3746,7 @@ td.actions-cell { white-space: nowrap; }
       };
     }
 
-    function ajustarCamera() {
-      var todas = estado.pecas.concat(estado.grupos);
-      var limites = limitesDasCaixas(todas);
-      if (!limites) {
-        limites = limitesDasCaixas(estado.pecas);
-      }
+    function ajustarCamera(limites) {
       if (!limites) return;
       var centro = [
         (limites.min[0] + limites.max[0]) / 2,
@@ -1728,60 +3775,61 @@ td.actions-cell { white-space: nowrap; }
     function atualizarLegenda() {
       if (!legendaEl) return;
       while (legendaEl.firstChild) legendaEl.removeChild(legendaEl.firstChild);
-      var contagem = {};
-      var ordem = [];
-      estado.pecas.forEach(function (item) {
-        var nome = item.nomeMaterial || 'Sem material';
-        if (!Object.prototype.hasOwnProperty.call(contagem, nome)) {
-          contagem[nome] = { quantidade: 0, cor: item.cor };
-          ordem.push(nome);
-        }
-        contagem[nome].quantidade += 1;
-      });
-      if (ordem.length > 14) ordem = ordem.slice(0, 14);
-      ordem.forEach(function (nome) {
-        var item = contagem[nome];
+      var cena = estado.cena;
+      if (!cena) return;
+      cena.legenda.forEach(function (item) {
         var linha = document.createElement('span');
         linha.className = 'viewer-legenda-item';
-        var amostra = document.createElement('span');
-        amostra.className = 'viewer-legenda-cor';
-        amostra.style.background = item.cor;
+        if (item.cor) {
+          var amostra = document.createElement('span');
+          amostra.className = 'viewer-legenda-cor';
+          amostra.style.background = item.cor;
+          linha.appendChild(amostra);
+        }
         var texto = document.createElement('span');
-        texto.textContent = nome + ' (' + item.quantidade + ')';
-        linha.appendChild(amostra);
+        texto.textContent = item.texto;
         linha.appendChild(texto);
         legendaEl.appendChild(linha);
       });
     }
 
-    function desenharArestas(caixa, cam, foco, cor, largura, tracejado) {
-      ctx.save();
-      ctx.strokeStyle = cor;
-      ctx.lineWidth = largura || 1;
-      ctx.setLineDash(tracejado || []);
-      ctx.beginPath();
+    function desenharArestasCaixa(caixa, cam, foco, cor, largura, tracejado) {
+      ctx2d.save();
+      ctx2d.strokeStyle = cor;
+      ctx2d.lineWidth = largura || 1;
+      ctx2d.setLineDash(tracejado || []);
+      ctx2d.beginPath();
       ARESTAS.forEach(function (aresta) {
         var a = projetar(caixa.vertices[aresta[0]], cam, foco);
         var b = projetar(caixa.vertices[aresta[1]], cam, foco);
         if (!a || !b) return;
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
+        ctx2d.moveTo(a.x, a.y);
+        ctx2d.lineTo(b.x, b.y);
       });
-      ctx.stroke();
-      ctx.restore();
+      ctx2d.stroke();
+      ctx2d.restore();
     }
 
-    function desenhar() {
-      ajustarTamanho();
-      ctx.setTransform(estado.dpr, 0, 0, estado.dpr, 0, 0);
-      ctx.clearRect(0, 0, estado.largura, estado.altura);
+    function desenharSegmentos2d(pares, cor, largura) {
+      if (!pares.length) return;
+      ctx2d.save();
+      ctx2d.strokeStyle = cor;
+      ctx2d.lineWidth = largura || 1;
+      ctx2d.beginPath();
+      pares.forEach(function (par) {
+        ctx2d.moveTo(par[0], par[1]);
+        ctx2d.lineTo(par[2], par[3]);
+      });
+      ctx2d.stroke();
+      ctx2d.restore();
+    }
 
-      var temCaixas = estado.pecas.length > 0 || estado.grupos.length > 0;
-      if (!temCaixas) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        return;
-      }
-      esconderVazio();
+    function desenhar2d() {
+      ajustarTamanho();
+      ctx2d.setTransform(estado.dpr, 0, 0, estado.dpr, 0, 0);
+      ctx2d.clearRect(0, 0, estado.largura, estado.altura);
+      var cena = estado.cena;
+      if (!cena || !cena.temGeometria) return;
 
       var cam = camera();
       var foco = (estado.altura / 2) / Math.tan(FOV / 2);
@@ -1792,13 +3840,50 @@ td.actions-cell { white-space: nowrap; }
       ]);
 
       if (estado.mostrarGrupos) {
-        estado.grupos.forEach(function (item) {
-          desenharArestas(item, cam, foco, 'rgba(24, 61, 46, 0.32)', 1.1, [5, 4]);
+        cena.grupos.forEach(function (grupo) {
+          desenharArestasCaixa(grupo, cam, foco, 'rgba(24, 61, 46, 0.32)', 1.1, [5, 4]);
         });
       }
 
+      var segmentosImportados = [];
+      if (cena.linhas) {
+        for (var i = 0; i + 5 < cena.linhas.length; i += 6) {
+          var a = projetar([cena.linhas[i], cena.linhas[i + 1], cena.linhas[i + 2]], cam, foco);
+          var b = projetar([cena.linhas[i + 3], cena.linhas[i + 4], cena.linhas[i + 5]], cam, foco);
+          if (a && b) segmentosImportados.push([a.x, a.y, b.x, b.y]);
+        }
+      }
+
+      if (estado.modo === 'aramado') {
+        cena.caixas.forEach(function (item) {
+          desenharArestasCaixa(item, cam, foco, sombrear(item.cor, 0.6), 1.1, []);
+        });
+        var segmentosMalhas = [];
+        var limite = LIMITE_ARESTAS_2D;
+        cena.malhas.forEach(function (malha) {
+          if (limite <= 0) return;
+          var pos = malha.posicoes;
+          var idx = malha.indices;
+          var totalT = Math.floor(idx.length / 3);
+          for (var t = 0; t < totalT && limite > 0; t += 1) {
+            var ids = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]];
+            for (var e = 0; e < 3 && limite > 0; e += 1) {
+              var i0 = ids[e];
+              var i1 = ids[(e + 1) % 3];
+              var p0 = projetar([pos[i0 * 3], pos[i0 * 3 + 1], pos[i0 * 3 + 2]], cam, foco);
+              var p1 = projetar([pos[i1 * 3], pos[i1 * 3 + 1], pos[i1 * 3 + 2]], cam, foco);
+              if (p0 && p1) segmentosMalhas.push([p0.x, p0.y, p1.x, p1.y]);
+              limite -= 1;
+            }
+          }
+        });
+        desenharSegmentos2d(segmentosMalhas, 'rgba(31, 74, 57, 0.5)', 0.8);
+        desenharSegmentos2d(segmentosImportados, 'rgba(31, 74, 57, 0.85)', 1.1);
+        return;
+      }
+
       var faces = [];
-      estado.pecas.forEach(function (item) {
+      cena.caixas.forEach(function (item) {
         FACES.forEach(function (face) {
           var eixo = item.eixos[face.eixo];
           var normal = [eixo[0] * face.sinal, eixo[1] * face.sinal, eixo[2] * face.sinal];
@@ -1811,9 +3896,7 @@ td.actions-cell { white-space: nowrap; }
             (pontos[0][2] + pontos[1][2] + pontos[2][2] + pontos[3][2]) / 4
           ];
           var paraOlho = subtrair(cam.olho, centroFace);
-          var cull = produtoEscalar(normal, paraOlho);
-          if (cull <= 0) return;
-
+          if (produtoEscalar(normal, paraOlho) <= 0) return;
           var projetados = [];
           for (i = 0; i < 4; i += 1) {
             var ponto = projetar(pontos[i], cam, foco);
@@ -1824,42 +3907,77 @@ td.actions-cell { white-space: nowrap; }
             projetados[2].profundidade + projetados[3].profundidade) / 4;
           var iluminacao = Math.max(0, produtoEscalar(normal, luz));
           faces.push({
+            tipo: 'quad',
             pontos: projetados,
             profundidade: profundidade,
             cor: sombrear(item.cor, 0.6 + 0.4 * iluminacao),
-            borda: sombrear(item.cor, 0.42),
-            alpha: item.alpha
+            borda: sombrear(item.cor, 0.42)
           });
         });
       });
 
+      var restanteTris = LIMITE_TRIANGULOS_2D;
+      cena.malhas.forEach(function (malha) {
+        if (restanteTris <= 0) return;
+        var pos = malha.posicoes;
+        var idx = malha.indices;
+        var totalT = Math.min(Math.floor(idx.length / 3), restanteTris);
+        restanteTris -= totalT;
+        for (var t = 0; t < totalT; t += 1) {
+          var i0 = idx[t * 3];
+          var i1 = idx[t * 3 + 1];
+          var i2 = idx[t * 3 + 2];
+          var p0 = [pos[i0 * 3], pos[i0 * 3 + 1], pos[i0 * 3 + 2]];
+          var p1 = [pos[i1 * 3], pos[i1 * 3 + 1], pos[i1 * 3 + 2]];
+          var p2 = [pos[i2 * 3], pos[i2 * 3 + 1], pos[i2 * 3 + 2]];
+          var normal = normalizar(produtoVetorial(subtrair(p1, p0), subtrair(p2, p0)));
+          var a = projetar(p0, cam, foco);
+          var b = projetar(p1, cam, foco);
+          var c = projetar(p2, cam, foco);
+          if (!a || !b || !c) continue;
+          var iluminacaoMalha = Math.abs(produtoEscalar(normal, luz));
+          faces.push({
+            tipo: 'tri',
+            pontos: [a, b, c],
+            profundidade: (a.profundidade + b.profundidade + c.profundidade) / 3,
+            cor: corSombreada(malha.cor, 0.58 + 0.42 * iluminacaoMalha)
+          });
+        }
+      });
+
       faces.sort(function (a, b) { return b.profundidade - a.profundidade; });
       faces.forEach(function (face) {
-        ctx.beginPath();
-        ctx.moveTo(face.pontos[0].x, face.pontos[0].y);
-        ctx.lineTo(face.pontos[1].x, face.pontos[1].y);
-        ctx.lineTo(face.pontos[2].x, face.pontos[2].y);
-        ctx.lineTo(face.pontos[3].x, face.pontos[3].y);
-        ctx.closePath();
-        if (face.alpha < 1) {
-          ctx.save();
-          ctx.globalAlpha = face.alpha;
-          ctx.fillStyle = face.cor;
-          ctx.fill();
-          ctx.restore();
-        } else {
-          ctx.fillStyle = face.cor;
-          ctx.fill();
+        ctx2d.beginPath();
+        ctx2d.moveTo(face.pontos[0].x, face.pontos[0].y);
+        var i;
+        for (i = 1; i < face.pontos.length; i += 1) ctx2d.lineTo(face.pontos[i].x, face.pontos[i].y);
+        ctx2d.closePath();
+        ctx2d.fillStyle = face.cor;
+        ctx2d.fill();
+        if (face.tipo === 'quad') {
+          ctx2d.strokeStyle = face.borda;
+          ctx2d.lineWidth = 0.9;
+          ctx2d.lineJoin = 'round';
+          ctx2d.stroke();
         }
-        ctx.strokeStyle = face.borda;
-        ctx.lineWidth = 0.9;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
       });
+      desenharSegmentos2d(segmentosImportados, 'rgba(31, 74, 57, 0.85)', 1.1);
+    }
+
+    function desenhar() {
+      if (gl) desenharGl();
+      else if (ctx2d) desenhar2d();
     }
 
     function agendarDesenho() {
-      global.requestAnimationFrame ? global.requestAnimationFrame(desenhar) : desenhar();
+      if (estado.desenhoPendente) return;
+      estado.desenhoPendente = true;
+      var executar = function () {
+        estado.desenhoPendente = false;
+        desenhar();
+      };
+      if (global.requestAnimationFrame) global.requestAnimationFrame(executar);
+      else global.setTimeout(executar, 16);
     }
 
     function redimensionar() {
@@ -1871,52 +3989,46 @@ td.actions-cell { white-space: nowrap; }
       var dados = modelo && typeof modelo === 'object' ? modelo : {};
       var pecasOriginais = Array.isArray(dados.pecas) ? dados.pecas : [];
       var gruposOriginais = Array.isArray(dados.grupos) ? dados.grupos : [];
+      var malhasOriginais = Array.isArray(dados.malhas) ? dados.malhas : [];
+      var linhasOriginais = Array.isArray(dados.linhas) ? dados.linhas : [];
+      var estatisticas = dados.estatisticas && typeof dados.estatisticas === 'object' ? dados.estatisticas : {};
       var assinatura = [
         dados.exportado_em || dados.lido_em || '',
         dados.nome || '',
         dados.arquivo || '',
         pecasOriginais.length,
         gruposOriginais.length,
+        malhasOriginais.length,
+        linhasOriginais.length,
+        estatisticas.triangulos || '',
+        estatisticas.linhas || '',
         JSON.stringify(dados.caixa || null)
       ].join('|');
+      if (estado.ultimoModelo === modelo && estado.assinatura === assinatura) return;
+      estado.ultimoModelo = modelo;
+      estado.assinatura = assinatura;
 
-      var pecas = [];
-      pecasOriginais.forEach(function (peca) {
-        if (!peca || typeof peca !== 'object') return;
-        var caixa = caixaDaGeometria(peca.geometria);
-        if (!caixa) return;
-        var estrutura = peca.tipo === 'estrutura';
-        pecas.push({
-          nomeMaterial: estrutura ? 'Estrutura' : (peca.material || 'Sem material'),
-          cor: estrutura ? '#8a9a92' : corDoMaterial(peca.material),
-          alpha: estrutura ? 0.72 : 1,
-          eixos: caixa.eixos,
-          vertices: caixa.vertices
-        });
-      });
-
-      var grupos = [];
-      gruposOriginais.forEach(function (grupo) {
-        if (!grupo || typeof grupo !== 'object') return;
-        var caixa = caixaDaGeometria(grupo.geometria);
-        if (!caixa) return;
-        grupos.push({ eixos: caixa.eixos, vertices: caixa.vertices });
-      });
-
-      estado.pecas = pecas;
-      estado.grupos = grupos;
+      var cena = montarCena(dados);
+      estado.cena = cena;
       atualizarLegenda();
-      if (!pecas.length && !grupos.length) {
-        estado.assinatura = assinatura;
-        mostrarVazio(dados.erro || 'Sem peças com posição para visualizar. Importe um modelo JSON ou leia o modelo no SketchUp.');
+      if (!cena.temGeometria) {
+        estado.casa = null;
+        if (gl) liberarBuffersGl();
+        mostrarVazio(dados.erro || 'Sem geometria para visualizar. Leia o modelo no SketchUp ou importe um modelo 3D (.json, .skp, .dxf, .obj, .stl, .gltf ou .glb).');
         desenhar();
         return;
       }
-      if (assinatura !== estado.assinatura) {
-        estado.assinatura = assinatura;
-        ajustarCamera();
-      }
       esconderVazio();
+      ajustarCamera(cena.limites || limitesDasCaixas(cena.caixas.concat(cena.grupos)));
+      if (gl) prepararGeometriaGl();
+      if (gl && glContextoPerdido) return;
+      if (gl && !glProgramaSolido) {
+        ctx2d = canvas.getContext('2d');
+        if (!ctx2d) return;
+        gl = null;
+        desenhar2d();
+        return;
+      }
       desenhar();
     }
 
@@ -1932,6 +4044,11 @@ td.actions-cell { white-space: nowrap; }
 
     function definirGruposVisiveis(visivel) {
       estado.mostrarGrupos = !!visivel;
+      desenhar();
+    }
+
+    function definirModo(modo) {
+      estado.modo = modo === 'aramado' ? 'aramado' : 'solido';
       desenhar();
     }
 
@@ -1958,7 +4075,7 @@ td.actions-cell { white-space: nowrap; }
       }
       if (ids.length === 1) {
         estado.arrastando = true;
-        estado.modo = (evento.button === 2 || evento.button === 1 || evento.shiftKey) ? 'pan' : 'orbit';
+        estado.modoArrasto = (evento.button === 2 || evento.button === 1 || evento.shiftKey) ? 'pan' : 'orbit';
         estado.ultimoX = evento.clientX;
         estado.ultimoY = evento.clientY;
         estado.ultimaPinch = 0;
@@ -1966,7 +4083,7 @@ td.actions-cell { white-space: nowrap; }
       } else if (ids.length === 2) {
         var dois = midpointDosPonteiros(ids);
         estado.arrastando = false;
-        estado.modo = 'pinch';
+        estado.modoArrasto = 'pinch';
         estado.ultimoX = dois.x;
         estado.ultimoY = dois.y;
         estado.ultimaPinch = dois.distancia;
@@ -1996,7 +4113,7 @@ td.actions-cell { white-space: nowrap; }
       var dy = evento.clientY - estado.ultimoY;
       estado.ultimoX = evento.clientX;
       estado.ultimoY = evento.clientY;
-      if (estado.modo === 'pan') {
+      if (estado.modoArrasto === 'pan') {
         pan(dx, dy);
       } else {
         estado.yaw -= dx * 0.008;
@@ -2020,7 +4137,7 @@ td.actions-cell { white-space: nowrap; }
       var ids = Object.keys(estado.ponteiros);
       if (!ids.length) {
         estado.arrastando = false;
-        estado.modo = '';
+        estado.modoArrasto = '';
         estado.ultimoX = 0;
         estado.ultimoY = 0;
         estado.ultimaPinch = 0;
@@ -2028,7 +4145,7 @@ td.actions-cell { white-space: nowrap; }
       } else if (ids.length === 1) {
         var restante = estado.ponteiros[ids[0]];
         estado.arrastando = true;
-        estado.modo = 'orbit';
+        estado.modoArrasto = 'orbit';
         estado.ultimoX = restante.x;
         estado.ultimoY = restante.y;
         estado.ultimaPinch = 0;
@@ -2039,7 +4156,7 @@ td.actions-cell { white-space: nowrap; }
       evento.preventDefault();
       ajustarTamanho();
       var fator = Math.exp((evento.deltaY || 0) * 0.0012);
-      var minimo = estado.casa ? estado.casa.raio * 0.25 : 10;
+      var minimo = estado.casa ? estado.casa.raio * 0.2 : 10;
       var maximo = estado.casa ? estado.casa.raio * 40 : 1e7;
       estado.distancia = Math.max(minimo, Math.min(maximo, estado.distancia * fator));
       agendarDesenho();
@@ -2058,18 +4175,58 @@ td.actions-cell { white-space: nowrap; }
       observador.observe(canvas);
     }
 
+    if (gl) {
+      canvas.addEventListener('webglcontextlost', function (evento) {
+        evento.preventDefault();
+        glContextoPerdido = true;
+        glPerdido = true;
+        estado.glPerdido = true;
+      });
+      canvas.addEventListener('webglcontextrestored', function () {
+        glContextoPerdido = false;
+        glPerdido = false;
+        estado.glPerdido = false;
+        glBufferTri = null;
+        glBufferGrupos = null;
+        glBufferLinhasImportadas = null;
+        glBufferArestas = null;
+        try {
+          inicializarWebgl();
+          prepararGeometriaGl();
+          desenhar();
+        } catch (erro) {
+          glPerdido = true;
+        }
+      });
+      try {
+        inicializarWebgl();
+      } catch (erro) {
+        gl = null;
+        glPerdido = true;
+        ctx2d = canvas.getContext('2d');
+        if (!ctx2d) return null;
+      }
+    }
+
     return {
       setModel: definirModelo,
       reset: resetar,
       setShowGroups: definirGruposVisiveis,
+      setMode: definirModo,
       redraw: redimensionar,
+      renderer: function () { return gl ? 'webgl' : '2d'; },
       destroy: function () {
         global.removeEventListener('resize', redimensionar);
+        if (gl) liberarBuffersGl();
       }
     };
   }
 
-  global.MarcenariaViewer = { create: criar, caixaDaGeometria: caixaDaGeometria };
+  global.MarcenariaViewer = {
+    create: criar,
+    caixaDaGeometria: caixaDaGeometria,
+    decodificarMalha: decodificarMalha
+  };
 })(window);
 
 (function () {
@@ -2103,7 +4260,8 @@ td.actions-cell { white-space: nowrap; }
     modeloVisao: 'arvore',
     gruposAbertos: {},
     modeloAssinatura: '',
-    mostrarGrupos: true
+    mostrarGrupos: true,
+    modoVisualizacao: 'solido'
   };
 
   var lab = {
@@ -2131,8 +4289,12 @@ td.actions-cell { white-space: nowrap; }
     return {
       nome: 'Nenhum modelo lido',
       arquivo: '',
+      origem_formato: '',
       pecas: [],
       grupos: [],
+      malhas: [],
+      linhas: [],
+      avisos: [],
       estruturas: 0,
       ignorados: 0,
       truncado: false,
@@ -2224,7 +4386,7 @@ td.actions-cell { white-space: nowrap; }
     renderOrcamento();
     renderParametros();
     renderLab();
-    $('#versao').textContent = 'v' + (state.versao || '0.6.0');
+    $('#versao').textContent = 'v' + (state.versao || '0.7.0');
   }
 
   function assinaturaModelo(m) {
@@ -2388,25 +4550,93 @@ td.actions-cell { white-space: nowrap; }
     $('#modelo-tabela').innerHTML = tabela(['Peça', 'Tipo', 'Comprimento', 'Largura', 'Espessura', 'Material', 'Tag'], linhas);
   }
 
+  function formatarInteiro(valor) {
+    var n = Math.round(numeroFinito(valor));
+    try { return n.toLocaleString('pt-BR'); } catch (erro) { return String(n); }
+  }
+
+  function triangulosDasMalhas(malhas) {
+    return malhas.reduce(function (soma, item) {
+      return soma + Math.max(0, Math.floor(numeroFinito(item && item.tris)));
+    }, 0);
+  }
+
+  function renderModeloMalhas(m, malhas, linhasQtde, totalTri) {
+    var linhas = malhas.map(function (item) {
+      var dimensoes = [0, 1, 2].map(function (eixo) {
+        return (Number(item.max[eixo]) || 0) - (Number(item.min[eixo]) || 0);
+      });
+      return '<tr>' +
+        '<td>' + esc(item.nome || 'Malha') + '</td>' +
+        '<td>' + esc(item.material || '—') + '</td>' +
+        '<td class="num">' + formatarInteiro(item.tris) + '</td>' +
+        '<td class="num">' + fmtMedidas(dimensoes) + '</td>' +
+        '</tr>';
+    });
+    var html = '';
+    if (linhas.length) {
+      html += tabela(['Malha', 'Material', 'Triângulos', 'Dimensões (mm)'], linhas);
+    } else {
+      html += vazio('Nenhuma malha triangular foi encontrada neste arquivo.');
+    }
+    var origem = m.origem_formato ? ' (.' + m.origem_formato + ')' : '';
+    var resumo = 'Arquivo 3D importado' + origem + ': ' + malhas.length + ' malha(s), ' +
+      formatarInteiro(totalTri) + ' triângulo(s)' +
+      (linhasQtde ? ' e ' + formatarInteiro(linhasQtde) + ' linha(s)' : '') + '.';
+    html += '<p class="hint">' + esc(resumo + ' Use o seletor Sólido/Aramado no visualizador 3D. A aba Peças só é preenchida automaticamente por modelos exportados pelo plugin SketchUp.') + '</p>';
+    var avisos = Array.isArray(m.avisos) ? m.avisos : [];
+    avisos.forEach(function (aviso) {
+      html += '<div class="notice">' + esc(aviso) + '</div>';
+    });
+    $('#modelo-tabela').innerHTML = html;
+  }
+
   function renderModelo() {
     var m = state.modelo || {};
     var pecas = Array.isArray(m.pecas) ? m.pecas : [];
     var grupos = Array.isArray(m.grupos) ? m.grupos : [];
+    var malhas = Array.isArray(m.malhas) ? m.malhas : [];
+    var linhasQtde = Array.isArray(m.linhas) ? Math.floor(m.linhas.length / 6) : 0;
+    var totalTri = triangulosDasMalhas(malhas);
     var placas = pecas.filter(function (p) { return p.tipo !== 'estrutura'; });
+    var somenteMalhas = !pecas.length && !grupos.length && (malhas.length > 0 || linhasQtde > 0);
     $('#modelo-nome').textContent = m.nome || 'Nenhum modelo lido';
     $('#modelo-arquivo').textContent = m.arquivo || (m.unidades ? 'Unidades: ' + m.unidades : '—');
     $('#modelo-placas').textContent = placas.length;
-    $('#modelo-total').textContent = pecas.length + ' item(ns) lido(s)';
+    $('#modelo-total').textContent = pecas.length
+      ? pecas.length + ' item(ns) lido(s)'
+      : (malhas.length ? formatarInteiro(totalTri) + ' triângulo(s)' : '—');
     $('#modelo-estruturas').textContent = m.estruturas || 0;
     $('#modelo-grupos').textContent = grupos.length;
     $('#modelo-ignorados').textContent = m.ignorados || 0;
     $('#modelo-truncado').textContent = m.truncado ? 'Leitura truncada pelo limite' : '—';
-    $('#modelo-resumo').textContent = grupos.length
-      ? grupos.length + ' grupo(s) e ' + placas.length + ' placa(s). Abra um grupo para ver as medidas de cada item.'
-      : placas.length + ' placa(s) encontradas sem grupos.';
+    if ($('#modelo-geometria')) {
+      $('#modelo-geometria').textContent = malhas.length
+        ? formatarInteiro(totalTri) + ' tri'
+        : (pecas.length || grupos.length ? 'Caixas 3D' : '—');
+    }
+    if ($('#modelo-geometria-info')) {
+      $('#modelo-geometria-info').textContent = malhas.length
+        ? malhas.length + ' malha(s)' + (linhasQtde ? ' · ' + formatarInteiro(linhasQtde) + ' linha(s)' : '')
+        : (pecas.length || grupos.length ? 'envelopes em mm' : 'sem geometria');
+    }
+    if (grupos.length) {
+      $('#modelo-resumo').textContent = grupos.length + ' grupo(s) e ' + placas.length + ' placa(s). Abra um grupo para ver as medidas de cada item.';
+    } else if (placas.length) {
+      $('#modelo-resumo').textContent = placas.length + ' placa(s) encontradas sem grupos.';
+    } else if (malhas.length || linhasQtde) {
+      var origem = m.origem_formato ? ' (.' + m.origem_formato + ')' : '';
+      $('#modelo-resumo').textContent = 'Modelo 3D' + origem + ': ' + malhas.length + ' malha(s), ' +
+        formatarInteiro(totalTri) + ' triângulo(s)' +
+        (linhasQtde ? ' e ' + formatarInteiro(linhasQtde) + ' linha(s)' : '') + '.';
+    } else {
+      $('#modelo-resumo').textContent = 'Leia o modelo para ver os grupos e as peças.';
+    }
     $('#modelo-arvore-resumo').textContent = grupos.length
       ? grupos.length + ' grupo(s) · ' + placas.length + ' placa(s)'
-      : placas.length + ' placa(s)';
+      : (placas.length
+        ? placas.length + ' placa(s)'
+        : (somenteMalhas ? formatarInteiro(totalTri) + ' triângulo(s) · ' + formatarInteiro(linhasQtde) + ' linha(s)' : '0 placa(s)'));
 
     var visao = ui.modeloVisao === 'lista' ? 'lista' : 'arvore';
     $$('#modelo-visao button').forEach(function (botao) {
@@ -2414,14 +4644,18 @@ td.actions-cell { white-space: nowrap; }
       botao.classList.toggle('active', ativo);
       botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
     });
-    $('#modelo-arvore-tools').hidden = visao !== 'arvore';
+    $('#modelo-arvore-tools').hidden = somenteMalhas || visao !== 'arvore';
     $('#btn-expandir-grupos').disabled = !grupos.length;
     $('#btn-recolher-grupos').disabled = !grupos.length;
-    $('#btn-export-model').disabled = !!(m.erro || (!pecas.length && !grupos.length));
+    $('#btn-export-model').disabled = !!(m.erro || (!pecas.length && !grupos.length && !malhas.length && !linhasQtde));
 
     renderViewer(m);
     if (m.erro) {
       $('#modelo-tabela').innerHTML = '<div class="notice">' + esc(m.erro) + '</div>';
+      return;
+    }
+    if (somenteMalhas) {
+      renderModeloMalhas(m, malhas, linhasQtde, totalTri);
       return;
     }
     if (visao === 'lista') {
@@ -2997,15 +5231,64 @@ td.actions-cell { white-space: nowrap; }
     };
   }
 
+  function normalizarMalhasModelo(valor) {
+    if (!Array.isArray(valor)) return [];
+    var saida = [];
+    valor.forEach(function (item, indice) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+      if (typeof item.v !== 'string' || !item.v || typeof item.i !== 'string' || !item.i) return;
+      var minimo = vetor3(item.min);
+      var maximo = vetor3(item.max);
+      if (!minimo || !maximo) return;
+      var nome = textoSimples(item.nome) || ('Malha ' + (indice + 1));
+      saida.push({
+        nome: nome,
+        material: textoSimples(item.material) || nome,
+        cor: textoSimples(item.cor) || '',
+        tris: Math.max(0, Math.floor(numeroFinito(item.tris))),
+        vertices: Math.max(0, Math.floor(numeroFinito(item.vertices))),
+        min: minimo,
+        max: maximo,
+        v: item.v,
+        i: item.i,
+        i32: item.i32 === true
+      });
+    });
+    return saida;
+  }
+
+  function normalizarLinhasModelo(valor) {
+    if (!Array.isArray(valor) || !valor.length) return [];
+    var saida = [];
+    var limite = 120000;
+    for (var i = 0; i + 5 < valor.length && saida.length < limite; i += 6) {
+      var completa = true;
+      var segmento = [];
+      for (var k = 0; k < 6; k += 1) {
+        var n = Number(valor[i + k]);
+        if (!isFinite(n)) { completa = false; break; }
+        segmento.push(n);
+      }
+      if (completa) {
+        for (var j = 0; j < 6; j += 1) saida.push(segmento[j]);
+      }
+    }
+    return saida;
+  }
+
   function normalizarPacoteModelo(bruto, nomeArquivo) {
     if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
     if (textoSimples(bruto.formato) !== 'poam-modelo') return null;
     if (Number(bruto.versao) !== 1) return null;
-    if (!Array.isArray(bruto.pecas) || !Array.isArray(bruto.grupos)) return null;
+    var gruposBrutos = Array.isArray(bruto.grupos) ? bruto.grupos : [];
+    var pecasBrutas = Array.isArray(bruto.pecas) ? bruto.pecas : [];
+    var malhas = normalizarMalhasModelo(bruto.malhas);
+    var linhas = normalizarLinhasModelo(bruto.linhas);
+    if (!Array.isArray(bruto.pecas) && !Array.isArray(bruto.grupos) && !malhas.length && !linhas.length) return null;
 
     var grupos = [];
     var idsGrupos = {};
-    bruto.grupos.forEach(function (item, indice) {
+    gruposBrutos.forEach(function (item, indice) {
       var grupo = normalizarGrupoModelo(item, indice);
       if (!grupo) return;
       var base = grupo.id;
@@ -3023,18 +5306,20 @@ td.actions-cell { white-space: nowrap; }
     });
 
     var pecas = [];
-    bruto.pecas.forEach(function (item, indice) {
+    pecasBrutas.forEach(function (item, indice) {
       var peca = normalizarPecaModelo(item, indice);
       if (!peca) return;
       if (peca.pai_id && !Object.prototype.hasOwnProperty.call(idsGrupos, peca.pai_id)) peca.pai_id = null;
       pecas.push(peca);
     });
-    if (!pecas.length && !grupos.length) return null;
+    if (!pecas.length && !grupos.length && !malhas.length && !linhas.length) return null;
 
     var estatisticasOriginais = bruto.estatisticas && typeof bruto.estatisticas === 'object' ? bruto.estatisticas : {};
     var caixa = caixaDoModeloImportado(bruto.caixa, pecas, grupos);
     var estruturas = Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.estruturas)));
     var ignorados = Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.ignorados)));
+    var totalTriMalhas = triangulosDasMalhas(malhas);
+    var totalLinhas = Math.floor(linhas.length / 6);
     var estatisticas = {
       pecas: pecas.length,
       placas: pecas.filter(function (peca) { return peca.tipo !== 'estrutura'; }).length,
@@ -3043,12 +5328,20 @@ td.actions-cell { white-space: nowrap; }
       ignorados: ignorados,
       truncado: estatisticasOriginais.truncado === true || bruto.truncado === true,
       selecionados: Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.selecionados))),
-      selecao: estatisticasOriginais.selecao === true || bruto.selecao === true
+      selecao: estatisticasOriginais.selecao === true || bruto.selecao === true,
+      malhas: Math.max(malhas.length, Math.floor(numeroFinito(estatisticasOriginais.malhas))),
+      triangulos: totalTriMalhas || Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.triangulos))),
+      linhas: Math.max(totalLinhas, Math.floor(numeroFinito(estatisticasOriginais.linhas))),
+      vertices: Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.vertices)))
     };
+    var avisos = Array.isArray(bruto.avisos)
+      ? bruto.avisos.map(textoSimples).filter(Boolean)
+      : [];
 
     return {
       formato: 'poam-modelo',
       versao: 1,
+      origem_formato: textoSimples(bruto.origem_formato),
       gerado_por: textoSimples(bruto.gerado_por),
       exportado_em: textoSimples(bruto.exportado_em),
       nome: textoSimples(bruto.nome) || 'Modelo importado',
@@ -3063,7 +5356,10 @@ td.actions-cell { white-space: nowrap; }
       truncado: estatisticas.truncado,
       total: pecas.length,
       grupos: grupos,
-      pecas: pecas
+      pecas: pecas,
+      malhas: malhas,
+      linhas: linhas,
+      avisos: avisos
     };
   }
 
@@ -3118,9 +5414,21 @@ td.actions-cell { white-space: nowrap; }
     var manuais = (state.pecas || []).filter(function (peca) { return peca.origem !== 'SketchUp'; });
     state.pecas = manuais.concat(novas);
     state.derivados = calcularLocal();
-    persist(novas.length
-      ? 'Modelo importado: ' + novas.length + ' peça(s) preenchida(s) automaticamente na aba Peças.'
-      : 'Modelo importado, mas nenhuma placa foi encontrada para preencher a lista de peças.');
+    var mensagem;
+    if (novas.length) {
+      mensagem = 'Modelo importado: ' + novas.length + ' peça(s) preenchida(s) automaticamente na aba Peças.';
+    } else if (modelo.malhas.length || modelo.linhas.length) {
+      var linhasQtde = Math.floor(modelo.linhas.length / 6);
+      var origem = modelo.origem_formato ? ' (.' + modelo.origem_formato + ')' : '';
+      mensagem = 'Modelo 3D importado' + origem + ': ' + modelo.malhas.length + ' malha(s), ' +
+        formatarInteiro(triangulosDasMalhas(modelo.malhas)) + ' triângulo(s)' +
+        (linhasQtde ? ' e ' + formatarInteiro(linhasQtde) + ' linha(s)' : '') +
+        '. Visualize no visualizador 3D.';
+      if (modelo.avisos.length) mensagem += ' ' + modelo.avisos[0];
+    } else {
+      mensagem = 'Modelo importado, mas nenhuma placa foi encontrada para preencher a lista de peças.';
+    }
+    persist(mensagem);
     return true;
   }
 
@@ -3134,7 +5442,10 @@ td.actions-cell { white-space: nowrap; }
     if (data.modelo === null) {
       state.modelo = modeloVazio();
     } else if (data.modelo && typeof data.modelo === 'object') {
-      state.modelo = data.modelo;
+      var modeloRecebido = textoSimples(data.modelo.formato) === 'poam-modelo'
+        ? normalizarPacoteModelo(data.modelo, data.modelo.arquivo)
+        : null;
+      state.modelo = modeloRecebido || data.modelo;
     }
     state.selecao = data.selecao && typeof data.selecao === 'object' ? data.selecao : selecaoVazia();
     state.derivados = data.derivados && typeof data.derivados === 'object' ? data.derivados : state.derivados;
@@ -3207,7 +5518,11 @@ td.actions-cell { white-space: nowrap; }
         : 'Nenhuma placa no modelo para importar.');
       return;
     }
-    notify('Leia o modelo no SketchUp ou importe um modelo JSON primeiro.');
+    if (state.modelo && ((state.modelo.malhas || []).length || (state.modelo.linhas || []).length)) {
+      notify('O arquivo 3D importado não contém placas do SketchUp para preencher a lista de peças.');
+      return;
+    }
+    notify('Leia o modelo no SketchUp ou importe um modelo 3D primeiro.');
   }
 
   function addSelectionParts() {
@@ -3295,10 +5610,28 @@ td.actions-cell { white-space: nowrap; }
     var grupos = (Array.isArray(modelo.grupos) ? modelo.grupos : []).map(function (item) {
       return copiarCamposModelo(item, CHAVES_GRUPO_MODELO);
     });
+    var malhas = (Array.isArray(modelo.malhas) ? modelo.malhas : []).map(function (item) {
+      return {
+        nome: textoSimples(item.nome) || 'Malha',
+        material: textoSimples(item.material) || 'Modelo',
+        cor: textoSimples(item.cor),
+        tris: Math.max(0, Math.floor(numeroFinito(item.tris))),
+        vertices: Math.max(0, Math.floor(numeroFinito(item.vertices))),
+        min: item.min,
+        max: item.max,
+        v: item.v,
+        i: item.i,
+        i32: item.i32 === true
+      };
+    });
+    var linhas = Array.isArray(modelo.linhas) ? modelo.linhas : [];
+    var totalTriMalhas = triangulosDasMalhas(malhas);
+    var totalLinhas = Math.floor(linhas.length / 6);
     var agora = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-    return {
+    var pacote = {
       formato: 'poam-modelo',
       versao: 1,
+      origem_formato: textoSimples(modelo.origem_formato),
       gerado_por: 'POAM · Ferramenta web' + (state.versao ? ' ' + state.versao : ''),
       exportado_em: agora,
       nome: textoSimples(modelo.nome) || 'Modelo sem título',
@@ -3314,16 +5647,24 @@ td.actions-cell { white-space: nowrap; }
         ignorados: Math.max(0, Math.floor(numeroFinito(modelo.ignorados))),
         truncado: modelo.truncado === true,
         selecionados: 0,
-        selecao: false
+        selecao: false,
+        malhas: malhas.length,
+        triangulos: totalTriMalhas,
+        linhas: totalLinhas,
+        vertices: malhas.reduce(function (soma, item) { return soma + (item.vertices || 0); }, 0)
       },
       grupos: grupos,
-      pecas: pecas
+      pecas: pecas,
+      malhas: malhas,
+      linhas: linhas,
+      avisos: Array.isArray(modelo.avisos) ? modelo.avisos.slice() : []
     };
+    return pacote;
   }
 
   function importModel() {
     if (!apiCall('import_model_json')) {
-      notify('A importação de modelo JSON está disponível na ferramenta web.');
+      notify('A importação de modelo 3D está disponível na ferramenta web.');
     }
   }
 
@@ -3335,8 +5676,10 @@ td.actions-cell { white-space: nowrap; }
     var m = state.modelo || {};
     var pecas = Array.isArray(m.pecas) ? m.pecas : [];
     var grupos = Array.isArray(m.grupos) ? m.grupos : [];
-    if (!pecas.length && !grupos.length) {
-      notify('Leia o modelo no SketchUp ou importe um modelo JSON antes de exportar.');
+    var malhas = Array.isArray(m.malhas) ? m.malhas : [];
+    var linhas = Array.isArray(m.linhas) ? m.linhas : [];
+    if (!pecas.length && !grupos.length && !malhas.length && !linhas.length) {
+      notify('Leia o modelo no SketchUp ou importe um modelo 3D antes de exportar.');
       return;
     }
     var pacote = montarPacoteModelo(m);
@@ -3403,7 +5746,19 @@ td.actions-cell { white-space: nowrap; }
       empty: $('#viewer-empty'),
       legend: $('#viewer-legenda')
     });
-    if (viewer) viewer.setShowGroups(ui.mostrarGrupos);
+    if (viewer) {
+      viewer.setShowGroups(ui.mostrarGrupos);
+      if (viewer.setMode) viewer.setMode(ui.modoVisualizacao);
+    }
+    atualizarBotoesModo();
+  }
+
+  function atualizarBotoesModo() {
+    $$('#viewer-modo button').forEach(function (botao) {
+      var ativo = botao.getAttribute('data-modo') === ui.modoVisualizacao;
+      botao.classList.toggle('active', ativo);
+      botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
   }
 
   function init() {
@@ -3453,6 +5808,13 @@ td.actions-cell { white-space: nowrap; }
     $('#btn-export-model').addEventListener('click', exportModel);
     $('#btn-viewer-reset').addEventListener('click', function () {
       if (viewer) viewer.reset();
+    });
+    $$('#viewer-modo button').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        ui.modoVisualizacao = botao.getAttribute('data-modo') === 'aramado' ? 'aramado' : 'solido';
+        if (viewer && viewer.setMode) viewer.setMode(ui.modoVisualizacao);
+        atualizarBotoesModo();
+      });
     });
     $('#btn-viewer-grupos').addEventListener('click', function () {
       ui.mostrarGrupos = !ui.mostrarGrupos;
