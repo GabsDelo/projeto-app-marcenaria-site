@@ -19,7 +19,7 @@ Depois acesse `http://localhost:5500` (site institucional) e `http://localhost:5
 
 ## Configurar antes de publicar
 
-Edite `site-config.js` e preencha `email`, `youtubeUrl`, `instagramUrl` e `discordUrl` com os canais oficiais. `appUrl` já aponta para `web/`, o caminho relativo da ferramenta web publicada junto com o site; mantenha o link relativo para funcionar em qualquer domínio ou subpasta, ou troque por uma URL absoluta se a ferramenta web for publicada separadamente. Não use `localhost` em produção. `repositoryUrl` leva ao repositório público desta demonstração; o código-fonte completo continua no repositório privado do projeto principal.
+Edite `site-config.js` para manter os canais oficiais. O `email` já está configurado com `Delorenzo01@outlook.com`; `youtubeUrl`, `instagramUrl` e `discordUrl` seguem vazios até que os endereços oficiais existam. `appUrl` já aponta para `web/`, o caminho relativo da ferramenta web publicada junto com o site; mantenha o link relativo para funcionar em qualquer domínio ou subpasta, ou troque por uma URL absoluta se a ferramenta web for publicada separadamente. Não use `localhost` em produção. `repositoryUrl` leva ao repositório público desta demonstração; o código-fonte completo continua no repositório privado do projeto principal.
 
 O nome POAM aparece como provisório e pode ser alterado no título, cabeçalho e rodapé do `index.html` após a decisão da marca.
 
@@ -31,4 +31,4 @@ O pacote `plugin-marcenaria-sketchup-0.5.0.rbz` é a distribuição pública do 
 
 As descrições do plugin refletem o README da extensão: leitura e verificação de placas, árvore expansível de grupos/componentes, biblioteca local, listas de corte e materiais, estimativa de custos e exportação CSV/JSON. A página informa que não há otimização de chapas e que a estimativa precisa de validação profissional. A ferramenta web é identificada como uso prático no navegador, com dados locais e leitura de `.skp` restrita à extensão do SketchUp.
 
-Links sociais e e-mail ficam sem destino até que os endereços oficiais sejam preenchidos em `site-config.js`; nenhum contato fictício é incluído.
+O e-mail de contato já está ativo e aponta para `Delorenzo01@outlook.com`. Os links sociais permanecem sem destino até que os endereços oficiais sejam preenchidos em `site-config.js`; nenhum contato fictício é incluído.
