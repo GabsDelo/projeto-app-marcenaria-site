@@ -244,6 +244,69 @@ input:focus, select:focus { border-color: #7fb394; }
 
 .btn:hover { filter: brightness(.96); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn[aria-pressed="true"] { background: var(--verde-claro); color: var(--verde); border-color: #bcd4c4; }
+
+.plugin-only { }
+.web-only { display: none !important; }
+.web-app .web-only { display: inline-flex !important; }
+.web-app .plugin-only { display: none !important; }
+
+.viewer-card .card-head { align-items: flex-start; }
+.viewer-wrap {
+  position: relative;
+  height: 380px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f0f4ef 0%, #dfe7e0 100%);
+}
+#viewer-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#viewer-canvas.arrastando { cursor: grabbing; }
+.viewer-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: var(--muted);
+  background: rgba(244, 246, 242, .74);
+  text-align: center;
+  font-size: 13px;
+  pointer-events: none;
+}
+.viewer-empty[hidden] { display: none; }
+.viewer-legenda {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 9px;
+  border: 1px solid rgba(36, 92, 67, .12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .88);
+  color: #33443a;
+  font-size: 11px;
+  pointer-events: none;
+}
+.viewer-legenda:empty { display: none; }
+.viewer-legenda-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.viewer-legenda-cor {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(0, 0, 0, .14);
+  border-radius: 2px;
+}
 
 .btn.primary { background: var(--verde); color: #fff; }
 .btn.secondary { background: var(--branco); color: #33443a; border: 1px solid var(--linha); }
@@ -473,6 +536,9 @@ td.actions-cell { white-space: nowrap; }
   .tabs { padding: 8px 12px; }
   .segmented { width: 100%; justify-content: center; }
   .tree-toolbar { align-items: flex-start; }
+  .viewer-wrap { height: 300px; }
+  .viewer-card .card-head { display: block; }
+  .viewer-card .card-head .actions { margin-top: 10px; }
 }
 
 @media print {
@@ -556,9 +622,9 @@ td.actions-cell { white-space: nowrap; }
   </div>
   <header class="app-header">
     <div>
-      <span class="eyebrow">Ferramenta web · <span id="versao">v0.5.0 web</span></span>
+      <span class="eyebrow">Ferramenta web · <span id="versao">v0.6.0 web</span></span>
       <h1>Ferramentas de marcenaria</h1>
-      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Os dados ficam salvos neste navegador.</p>
+      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Importe o modelo JSON do plugin para visualizar em 3D. Os dados ficam salvos neste navegador.</p>
     </div>
     <div class="header-status" title="Estado da extensão">
       <span id="status-dot" class="status-dot"></span>
@@ -579,7 +645,7 @@ td.actions-cell { white-space: nowrap; }
   <main>
     <div class="web-callout" role="note">
       <strong>Uso prático no navegador:</strong>
-      <span>catálogo, peças, biblioteca, listas, orçamento e laboratório funcionam localmente e ficam salvos neste navegador. A leitura de modelos <code>.skp</code> e a verificação de seleção continuam na extensão do SketchUp.</span>
+      <span>catálogo, peças, biblioteca, listas, orçamento e laboratório funcionam localmente e ficam salvos neste navegador. Importe o modelo JSON exportado pelo plugin para visualizar as peças em 3D e preencher a lista automaticamente. A leitura direta de <code>.skp</code> e a verificação de seleção continuam na extensão do SketchUp.</span>
       <a href="../#downloads">Baixar o plugin</a>
     </div>
 
@@ -587,15 +653,17 @@ td.actions-cell { white-space: nowrap; }
       <div class="section-head">
         <div>
           <h2>Importar do modelo</h2>
-          <p>Leia grupos e componentes, inclusive dentro de móveis. Placas viram peças; estruturas são contabilizadas e não entram na lista de corte.</p>
+          <p>Importe o modelo JSON exportado pelo plugin SketchUp para visualizar as peças em 3D e preencher a lista automaticamente. A leitura direta de <code>.skp</code> continua na extensão do SketchUp.</p>
         </div>
         <div class="actions">
-          <button class="btn secondary" id="btn-open-skp" type="button">Abrir .skp</button>
-          <button class="btn primary" id="btn-scan" type="button">Ler modelo</button>
+          <button class="btn secondary plugin-only" id="btn-open-skp" type="button">Abrir .skp</button>
+          <button class="btn primary plugin-only" id="btn-scan" type="button">Ler modelo</button>
+          <button class="btn primary web-only" id="btn-import-model" type="button">Importar modelo (.json)</button>
+          <button class="btn secondary" id="btn-export-model" type="button">Exportar modelo (.json)</button>
         </div>
       </div>
 
-      <div class="card options-card">
+      <div class="card options-card plugin-only">
         <label class="check"><input type="checkbox" id="opt-aninhados" checked> Incluir componentes aninhados</label>
         <label class="check"><input type="checkbox" id="opt-visiveis" checked> Somente entidades visíveis</label>
         <label class="field compact"><span>Profundidade máxima</span><input type="number" id="opt-profundidade" min="1" max="8" step="1" value="6"></label>
@@ -610,7 +678,25 @@ td.actions-cell { white-space: nowrap; }
         <div class="metric-card"><span class="metric-label">Ignorados</span><strong id="modelo-ignorados">0</strong><small id="modelo-truncado">—</small></div>
       </div>
 
-      <div class="card">
+      <div class="card viewer-card">
+        <div class="card-head">
+          <div>
+            <h3>Visualização 3D</h3>
+            <p class="hint">Peças e grupos aparecem nas posições lidas do modelo, em milímetros. Arraste para girar, use a roda para aproximar, arraste com o botão direito ou Shift para mover e clique duas vezes para recentralizar.</p>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="btn-viewer-grupos" type="button" aria-pressed="true">Ocultar grupos</button>
+            <button class="btn secondary" id="btn-viewer-reset" type="button">Recentralizar</button>
+          </div>
+        </div>
+        <div class="viewer-wrap">
+          <canvas id="viewer-canvas" role="img" aria-label="Visualização 3D das peças do modelo"></canvas>
+          <div class="viewer-empty" id="viewer-empty">Leia o modelo no SketchUp ou importe um modelo JSON para visualizar as peças em 3D.</div>
+          <div class="viewer-legenda" id="viewer-legenda" aria-label="Materiais das peças"></div>
+        </div>
+      </div>
+
+      <div class="card plugin-only">
         <div class="card-head">
           <div>
             <h3>Seleção no SketchUp</h3>
@@ -648,7 +734,7 @@ td.actions-cell { white-space: nowrap; }
         </div>
         <div class="table-wrap" id="modelo-tabela"></div>
       </div>
-      <p class="hint">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente.</p>
+      <p class="hint" id="modelo-dica">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente. Exporte o modelo em JSON para visualizar e preencher as peças automaticamente na ferramenta web.</p>
     </section>
 
     <section class="tab-panel" id="tab-catalogo" role="tabpanel">
@@ -775,7 +861,7 @@ td.actions-cell { white-space: nowrap; }
           <button class="btn secondary" id="btn-import-json" type="button">Importar dados (.json)</button>
           <button class="btn danger-ghost" id="btn-reset" type="button">Restaurar padrões</button>
         </div>
-        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador.</p>
+        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador. Na ferramenta web, o modelo importado também fica salvo neste navegador. O modelo exportado pelo SketchUp usa o formato <code>poam-modelo</code> v1 e pode ser importado na aba Importar da ferramenta web.</p>
       </div>
     </section>
 
@@ -849,8 +935,17 @@ td.actions-cell { white-space: nowrap; }
       catalogo: CATALOGO_PADRAO.map(function (item) { return Object.assign({}, item); }),
       pecas: [],
       biblioteca: [],
-      regras: Object.assign({}, REGRAS_PADRAO)
+      regras: Object.assign({}, REGRAS_PADRAO),
+      modelo: null
     };
+  }
+
+  function normalizarModelo(modelo) {
+    if (!modelo || typeof modelo !== 'object' || Array.isArray(modelo)) return null;
+    if (modelo.formato !== 'poam-modelo') return null;
+    if (Number(modelo.versao) !== 1) return null;
+    if (!Array.isArray(modelo.pecas) || !Array.isArray(modelo.grupos)) return null;
+    return modelo;
   }
 
   function normalizar(dados) {
@@ -862,7 +957,8 @@ td.actions-cell { white-space: nowrap; }
       biblioteca: Array.isArray(dados.biblioteca) ? dados.biblioteca : [],
       regras: dados.regras && typeof dados.regras === 'object'
         ? Object.assign({}, REGRAS_PADRAO, dados.regras)
-        : Object.assign({}, REGRAS_PADRAO)
+        : Object.assign({}, REGRAS_PADRAO),
+      modelo: normalizarModelo(dados.modelo)
     };
   }
 
@@ -903,7 +999,7 @@ td.actions-cell { white-space: nowrap; }
     var calculado = calcular(normalizado);
     var payload = Object.assign({}, normalizado, {
       derivados: calculado,
-      versao: '0.5.0 web'
+      versao: '0.6.0 web'
     });
     if (mensagem) payload.mensagem = mensagem;
     window.Marcenaria.receive(payload);
@@ -928,18 +1024,57 @@ td.actions-cell { white-space: nowrap; }
       leitor.onload = function () {
         try {
           var bruto = JSON.parse(String(leitor.result || ''));
-          var reconhecido = bruto && typeof bruto === 'object' && !Array.isArray(bruto) && (
-            Array.isArray(bruto.catalogo) ||
-            Array.isArray(bruto.pecas) ||
-            Array.isArray(bruto.biblioteca) ||
-            (bruto.regras && typeof bruto.regras === 'object')
-          );
-          var dados = reconhecido ? normalizar(bruto) : null;
-          if (!dados) throw new Error('Formato inválido');
-          salvar(dados);
-          enviar(dados, 'Dados importados e salvos neste navegador.');
+          if (bruto && typeof bruto === 'object' && !Array.isArray(bruto) && bruto.formato === 'poam-modelo') {
+            window.Marcenaria.notify('Este arquivo é um modelo POAM. Use "Importar modelo (.json)" na aba Importar.');
+          } else {
+            var reconhecido = bruto && typeof bruto === 'object' && !Array.isArray(bruto) && (
+              Array.isArray(bruto.catalogo) ||
+              Array.isArray(bruto.pecas) ||
+              Array.isArray(bruto.biblioteca) ||
+              (bruto.regras && typeof bruto.regras === 'object')
+            );
+            var dados = reconhecido ? normalizar(bruto) : null;
+            if (!dados) throw new Error('Formato inválido');
+            if (!Object.prototype.hasOwnProperty.call(bruto, 'modelo')) {
+              var atuais = carregar();
+              dados.modelo = atuais && atuais.modelo ? atuais.modelo : null;
+            }
+            salvar(dados);
+            enviar(dados, 'Dados importados e salvos neste navegador.');
+          }
         } catch (erro) {
           window.Marcenaria.notify('Arquivo JSON inválido. Use um backup exportado pela ferramenta.');
+        }
+        if (input.parentNode) input.parentNode.removeChild(input);
+      };
+      leitor.onerror = function () {
+        window.Marcenaria.notify('Não foi possível ler o arquivo selecionado.');
+        if (input.parentNode) input.parentNode.removeChild(input);
+      };
+      leitor.readAsText(arquivo);
+    });
+    document.body.appendChild(input);
+    input.click();
+  }
+
+  function importarModeloArquivo() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var arquivo = input.files && input.files[0];
+      if (!arquivo) {
+        if (input.parentNode) input.parentNode.removeChild(input);
+        return;
+      }
+      var leitor = new FileReader();
+      leitor.onload = function () {
+        try {
+          var bruto = JSON.parse(String(leitor.result || ''));
+          window.Marcenaria.importModel(bruto, arquivo.name);
+        } catch (erro) {
+          window.Marcenaria.notify('Arquivo JSON inválido. Selecione um modelo exportado pelo plugin (formato poam-modelo v1).');
         }
         if (input.parentNode) input.parentNode.removeChild(input);
       };
@@ -979,6 +1114,9 @@ td.actions-cell { white-space: nowrap; }
     },
     import_json: function () {
       importarArquivo();
+    },
+    import_model_json: function () {
+      importarModeloArquivo();
     },
     reset_state: function () {
       var dados = padrao();
@@ -1315,12 +1453,632 @@ td.actions-cell { white-space: nowrap; }
   };
 })(window);
 
+(function (global) {
+  'use strict';
+
+  var FOV = 40 * Math.PI / 180;
+  var PALETA = [
+    '#d8b27c', '#c6935c', '#e2c698', '#b38558', '#c9a06b',
+    '#9f7d57', '#d6c19e', '#ba915f', '#8f7252', '#e6d2ae'
+  ];
+  var PAINEL = [
+    [0, 4, 6, 2], [1, 5, 7, 3], [0, 1, 5, 4],
+    [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]
+  ];
+  var FACES = [
+    { indices: PAINEL[0], eixo: 0, sinal: -1 },
+    { indices: PAINEL[1], eixo: 0, sinal: 1 },
+    { indices: PAINEL[2], eixo: 1, sinal: -1 },
+    { indices: PAINEL[3], eixo: 1, sinal: 1 },
+    { indices: PAINEL[4], eixo: 2, sinal: -1 },
+    { indices: PAINEL[5], eixo: 2, sinal: 1 }
+  ];
+  var ARESTAS = [
+    [0, 1], [2, 3], [4, 5], [6, 7],
+    [0, 2], [1, 3], [4, 6], [5, 7],
+    [0, 4], [1, 5], [2, 6], [3, 7]
+  ];
+
+  function numero(valor) {
+    var n = Number(valor);
+    return isFinite(n) ? n : 0;
+  }
+
+  function vetor3(valor) {
+    if (!Array.isArray(valor) || valor.length < 3) return null;
+    var x = Number(valor[0]);
+    var y = Number(valor[1]);
+    var z = Number(valor[2]);
+    if (!isFinite(x) || !isFinite(y) || !isFinite(z)) return null;
+    return [x, y, z];
+  }
+
+  function normalizar(v) {
+    var comprimento = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    if (comprimento <= 1e-9) return [1, 0, 0];
+    return [v[0] / comprimento, v[1] / comprimento, v[2] / comprimento];
+  }
+
+  function subtrair(a, b) {
+    return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  }
+
+  function produtoEscalar(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  }
+
+  function produtoVetorial(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+  }
+
+  function normalizarTexto(valor) {
+    return String(valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function corDoMaterial(nome) {
+    var chave = normalizarTexto(nome);
+    if (!chave) return '#b7c4bb';
+    var hash = 0;
+    var i;
+    for (i = 0; i < chave.length; i += 1) {
+      hash = ((hash * 31) + chave.charCodeAt(i)) | 0;
+    }
+    return PALETA[Math.abs(hash) % PALETA.length];
+  }
+
+  function rgb(hex) {
+    var limpo = String(hex || '').replace('#', '');
+    if (limpo.length === 3) limpo = limpo[0] + limpo[0] + limpo[1] + limpo[1] + limpo[2] + limpo[2];
+    var valor = parseInt(limpo, 16);
+    if (!isFinite(valor)) return [183, 196, 187];
+    return [(valor >> 16) & 255, (valor >> 8) & 255, valor & 255];
+  }
+
+  function sombrear(hex, fator) {
+    var c = rgb(hex);
+    var f = Math.max(0.35, Math.min(1.15, fator));
+    return 'rgb(' + Math.round(Math.min(255, c[0] * f)) + ',' +
+      Math.round(Math.min(255, c[1] * f)) + ',' +
+      Math.round(Math.min(255, c[2] * f)) + ')';
+  }
+
+  function montarCaixa(centro, tamanho, eixos) {
+    if (!centro || !tamanho) return null;
+    if (!(tamanho[0] > 0 && tamanho[1] > 0 && tamanho[2] > 0)) return null;
+    var ax = normalizar(eixos[0]);
+    var ay = normalizar(eixos[1]);
+    var az = normalizar(eixos[2]);
+    var hx = tamanho[0] / 2;
+    var hy = tamanho[1] / 2;
+    var hz = tamanho[2] / 2;
+    var vertices = [];
+    var i;
+    for (i = 0; i < 8; i += 1) {
+      var sx = (i & 1) ? hx : -hx;
+      var sy = (i & 2) ? hy : -hy;
+      var sz = (i & 4) ? hz : -hz;
+      vertices.push([
+        centro[0] + (ax[0] * sx) + (ay[0] * sy) + (az[0] * sz),
+        centro[1] + (ax[1] * sx) + (ay[1] * sy) + (az[1] * sz),
+        centro[2] + (ax[2] * sx) + (ay[2] * sy) + (az[2] * sz)
+      ]);
+    }
+    return { centro: centro, eixos: [ax, ay, az], vertices: vertices };
+  }
+
+  function caixaDaGeometria(geometria) {
+    if (!geometria || typeof geometria !== 'object') return null;
+    var centro = vetor3(geometria.centro);
+    var tamanho = vetor3(geometria.tamanho);
+    if (centro && tamanho && Array.isArray(geometria.matriz) && geometria.matriz.length >= 3) {
+      var ax = vetor3(geometria.matriz[0]);
+      var ay = vetor3(geometria.matriz[1]);
+      var az = vetor3(geometria.matriz[2]);
+      if (ax && ay && az) {
+        var caixa = montarCaixa(centro, tamanho, [ax, ay, az]);
+        if (caixa) return caixa;
+      }
+    }
+    var minimo = vetor3(geometria.min);
+    var maximo = vetor3(geometria.max);
+    if (!minimo || !maximo) return null;
+    var largura = [maximo[0] - minimo[0], maximo[1] - minimo[1], maximo[2] - minimo[2]];
+    var centroCaixa = [
+      (minimo[0] + maximo[0]) / 2,
+      (minimo[1] + maximo[1]) / 2,
+      (minimo[2] + maximo[2]) / 2
+    ];
+    return montarCaixa(centroCaixa, largura, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  }
+
+  function limitesDasCaixas(caixas) {
+    var minimo = [Infinity, Infinity, Infinity];
+    var maximo = [-Infinity, -Infinity, -Infinity];
+    caixas.forEach(function (caixa) {
+      caixa.vertices.forEach(function (v) {
+        for (var i = 0; i < 3; i += 1) {
+          if (v[i] < minimo[i]) minimo[i] = v[i];
+          if (v[i] > maximo[i]) maximo[i] = v[i];
+        }
+      });
+    });
+    if (!isFinite(minimo[0]) || !isFinite(maximo[0])) return null;
+    return { min: minimo, max: maximo };
+  }
+
+  function criar(canvas, opcoes) {
+    if (!canvas || !canvas.getContext) return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var cfg = opcoes || {};
+    var vazioEl = cfg.empty || null;
+    var legendaEl = cfg.legend || null;
+
+    var estado = {
+      pecas: [],
+      grupos: [],
+      mostrarGrupos: true,
+      assinatura: '',
+      largura: 0,
+      altura: 0,
+      dpr: 1,
+      alvo: [0, 0, 0],
+      yaw: -0.68,
+      pitch: 0.45,
+      distancia: 3000,
+      casa: null,
+      arrastando: false,
+      modo: '',
+      ultimoX: 0,
+      ultimoY: 0,
+      ultimaPinch: 0,
+      ponteiros: {}
+    };
+
+    function mostrarVazio(mensagem) {
+      if (!vazioEl) return;
+      vazioEl.textContent = mensagem;
+      vazioEl.hidden = false;
+    }
+
+    function esconderVazio() {
+      if (vazioEl) vazioEl.hidden = true;
+    }
+
+    function ajustarTamanho() {
+      var largura = canvas.clientWidth || 640;
+      var altura = canvas.clientHeight || 360;
+      var dpr = Math.min(2, global.devicePixelRatio || 1);
+      if (estado.largura !== largura || estado.altura !== altura || estado.dpr !== dpr) {
+        estado.largura = largura;
+        estado.altura = altura;
+        estado.dpr = dpr;
+        canvas.width = Math.max(1, Math.round(largura * dpr));
+        canvas.height = Math.max(1, Math.round(altura * dpr));
+      }
+    }
+
+    function camera() {
+      var cp = Math.cos(estado.pitch);
+      var sp = Math.sin(estado.pitch);
+      var cy = Math.cos(estado.yaw);
+      var sy = Math.sin(estado.yaw);
+      var olho = [
+        estado.alvo[0] + estado.distancia * cp * cy,
+        estado.alvo[1] + estado.distancia * cp * sy,
+        estado.alvo[2] + estado.distancia * sp
+      ];
+      var frente = normalizar(subtrair(estado.alvo, olho));
+      var direita = normalizar(produtoVetorial(frente, [0, 0, 1]));
+      if (Math.abs(direita[0]) + Math.abs(direita[1]) + Math.abs(direita[2]) < 1e-6) direita = [1, 0, 0];
+      var cima = produtoVetorial(direita, frente);
+      return { olho: olho, frente: frente, direita: direita, cima: cima };
+    }
+
+    function projetar(ponto, cam, foco) {
+      var relativo = subtrair(ponto, cam.olho);
+      var profundidade = produtoEscalar(relativo, cam.frente);
+      if (profundidade <= 0.05) return null;
+      return {
+        x: (estado.largura / 2) + (produtoEscalar(relativo, cam.direita) * foco / profundidade),
+        y: (estado.altura / 2) - (produtoEscalar(relativo, cam.cima) * foco / profundidade),
+        profundidade: profundidade
+      };
+    }
+
+    function ajustarCamera() {
+      var todas = estado.pecas.concat(estado.grupos);
+      var limites = limitesDasCaixas(todas);
+      if (!limites) {
+        limites = limitesDasCaixas(estado.pecas);
+      }
+      if (!limites) return;
+      var centro = [
+        (limites.min[0] + limites.max[0]) / 2,
+        (limites.min[1] + limites.max[1]) / 2,
+        (limites.min[2] + limites.max[2]) / 2
+      ];
+      var diagonal = Math.sqrt(
+        Math.pow(limites.max[0] - limites.min[0], 2) +
+        Math.pow(limites.max[1] - limites.min[1], 2) +
+        Math.pow(limites.max[2] - limites.min[2], 2)
+      );
+      var raio = Math.max(diagonal / 2, 100);
+      estado.alvo = centro;
+      estado.yaw = -0.68;
+      estado.pitch = 0.45;
+      estado.distancia = (raio / Math.sin(FOV / 2)) * 1.08;
+      estado.casa = {
+        alvo: centro.slice(),
+        yaw: estado.yaw,
+        pitch: estado.pitch,
+        distancia: estado.distancia,
+        raio: raio
+      };
+    }
+
+    function atualizarLegenda() {
+      if (!legendaEl) return;
+      while (legendaEl.firstChild) legendaEl.removeChild(legendaEl.firstChild);
+      var contagem = {};
+      var ordem = [];
+      estado.pecas.forEach(function (item) {
+        var nome = item.nomeMaterial || 'Sem material';
+        if (!Object.prototype.hasOwnProperty.call(contagem, nome)) {
+          contagem[nome] = { quantidade: 0, cor: item.cor };
+          ordem.push(nome);
+        }
+        contagem[nome].quantidade += 1;
+      });
+      if (ordem.length > 14) ordem = ordem.slice(0, 14);
+      ordem.forEach(function (nome) {
+        var item = contagem[nome];
+        var linha = document.createElement('span');
+        linha.className = 'viewer-legenda-item';
+        var amostra = document.createElement('span');
+        amostra.className = 'viewer-legenda-cor';
+        amostra.style.background = item.cor;
+        var texto = document.createElement('span');
+        texto.textContent = nome + ' (' + item.quantidade + ')';
+        linha.appendChild(amostra);
+        linha.appendChild(texto);
+        legendaEl.appendChild(linha);
+      });
+    }
+
+    function desenharArestas(caixa, cam, foco, cor, largura, tracejado) {
+      ctx.save();
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = largura || 1;
+      ctx.setLineDash(tracejado || []);
+      ctx.beginPath();
+      ARESTAS.forEach(function (aresta) {
+        var a = projetar(caixa.vertices[aresta[0]], cam, foco);
+        var b = projetar(caixa.vertices[aresta[1]], cam, foco);
+        if (!a || !b) return;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function desenhar() {
+      ajustarTamanho();
+      ctx.setTransform(estado.dpr, 0, 0, estado.dpr, 0, 0);
+      ctx.clearRect(0, 0, estado.largura, estado.altura);
+
+      var temCaixas = estado.pecas.length > 0 || estado.grupos.length > 0;
+      if (!temCaixas) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        return;
+      }
+      esconderVazio();
+
+      var cam = camera();
+      var foco = (estado.altura / 2) / Math.tan(FOV / 2);
+      var luz = normalizar([
+        cam.direita[0] * 0.35 + cam.cima[0] * 0.55 - cam.frente[0] * 0.75,
+        cam.direita[1] * 0.35 + cam.cima[1] * 0.55 - cam.frente[1] * 0.75,
+        cam.direita[2] * 0.35 + cam.cima[2] * 0.55 - cam.frente[2] * 0.75
+      ]);
+
+      if (estado.mostrarGrupos) {
+        estado.grupos.forEach(function (item) {
+          desenharArestas(item, cam, foco, 'rgba(24, 61, 46, 0.32)', 1.1, [5, 4]);
+        });
+      }
+
+      var faces = [];
+      estado.pecas.forEach(function (item) {
+        FACES.forEach(function (face) {
+          var eixo = item.eixos[face.eixo];
+          var normal = [eixo[0] * face.sinal, eixo[1] * face.sinal, eixo[2] * face.sinal];
+          var pontos = [];
+          var i;
+          for (i = 0; i < 4; i += 1) pontos.push(item.vertices[face.indices[i]]);
+          var centroFace = [
+            (pontos[0][0] + pontos[1][0] + pontos[2][0] + pontos[3][0]) / 4,
+            (pontos[0][1] + pontos[1][1] + pontos[2][1] + pontos[3][1]) / 4,
+            (pontos[0][2] + pontos[1][2] + pontos[2][2] + pontos[3][2]) / 4
+          ];
+          var paraOlho = subtrair(cam.olho, centroFace);
+          var cull = produtoEscalar(normal, paraOlho);
+          if (cull <= 0) return;
+
+          var projetados = [];
+          for (i = 0; i < 4; i += 1) {
+            var ponto = projetar(pontos[i], cam, foco);
+            if (!ponto) return;
+            projetados.push(ponto);
+          }
+          var profundidade = (projetados[0].profundidade + projetados[1].profundidade +
+            projetados[2].profundidade + projetados[3].profundidade) / 4;
+          var iluminacao = Math.max(0, produtoEscalar(normal, luz));
+          faces.push({
+            pontos: projetados,
+            profundidade: profundidade,
+            cor: sombrear(item.cor, 0.6 + 0.4 * iluminacao),
+            borda: sombrear(item.cor, 0.42),
+            alpha: item.alpha
+          });
+        });
+      });
+
+      faces.sort(function (a, b) { return b.profundidade - a.profundidade; });
+      faces.forEach(function (face) {
+        ctx.beginPath();
+        ctx.moveTo(face.pontos[0].x, face.pontos[0].y);
+        ctx.lineTo(face.pontos[1].x, face.pontos[1].y);
+        ctx.lineTo(face.pontos[2].x, face.pontos[2].y);
+        ctx.lineTo(face.pontos[3].x, face.pontos[3].y);
+        ctx.closePath();
+        if (face.alpha < 1) {
+          ctx.save();
+          ctx.globalAlpha = face.alpha;
+          ctx.fillStyle = face.cor;
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = face.cor;
+          ctx.fill();
+        }
+        ctx.strokeStyle = face.borda;
+        ctx.lineWidth = 0.9;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      });
+    }
+
+    function agendarDesenho() {
+      global.requestAnimationFrame ? global.requestAnimationFrame(desenhar) : desenhar();
+    }
+
+    function redimensionar() {
+      ajustarTamanho();
+      desenhar();
+    }
+
+    function definirModelo(modelo) {
+      var dados = modelo && typeof modelo === 'object' ? modelo : {};
+      var pecasOriginais = Array.isArray(dados.pecas) ? dados.pecas : [];
+      var gruposOriginais = Array.isArray(dados.grupos) ? dados.grupos : [];
+      var assinatura = [
+        dados.exportado_em || dados.lido_em || '',
+        dados.nome || '',
+        dados.arquivo || '',
+        pecasOriginais.length,
+        gruposOriginais.length,
+        JSON.stringify(dados.caixa || null)
+      ].join('|');
+
+      var pecas = [];
+      pecasOriginais.forEach(function (peca) {
+        if (!peca || typeof peca !== 'object') return;
+        var caixa = caixaDaGeometria(peca.geometria);
+        if (!caixa) return;
+        var estrutura = peca.tipo === 'estrutura';
+        pecas.push({
+          nomeMaterial: estrutura ? 'Estrutura' : (peca.material || 'Sem material'),
+          cor: estrutura ? '#8a9a92' : corDoMaterial(peca.material),
+          alpha: estrutura ? 0.72 : 1,
+          eixos: caixa.eixos,
+          vertices: caixa.vertices
+        });
+      });
+
+      var grupos = [];
+      gruposOriginais.forEach(function (grupo) {
+        if (!grupo || typeof grupo !== 'object') return;
+        var caixa = caixaDaGeometria(grupo.geometria);
+        if (!caixa) return;
+        grupos.push({ eixos: caixa.eixos, vertices: caixa.vertices });
+      });
+
+      estado.pecas = pecas;
+      estado.grupos = grupos;
+      atualizarLegenda();
+      if (!pecas.length && !grupos.length) {
+        estado.assinatura = assinatura;
+        mostrarVazio(dados.erro || 'Sem peças com posição para visualizar. Importe um modelo JSON ou leia o modelo no SketchUp.');
+        desenhar();
+        return;
+      }
+      if (assinatura !== estado.assinatura) {
+        estado.assinatura = assinatura;
+        ajustarCamera();
+      }
+      esconderVazio();
+      desenhar();
+    }
+
+    function resetar() {
+      if (estado.casa) {
+        estado.alvo = estado.casa.alvo.slice();
+        estado.yaw = estado.casa.yaw;
+        estado.pitch = estado.casa.pitch;
+        estado.distancia = estado.casa.distancia;
+      }
+      agendarDesenho();
+    }
+
+    function definirGruposVisiveis(visivel) {
+      estado.mostrarGrupos = !!visivel;
+      desenhar();
+    }
+
+    function posicaoEvento(evento) {
+      return { x: evento.clientX, y: evento.clientY };
+    }
+
+    function midpointDosPonteiros(ids) {
+      var a = estado.ponteiros[ids[0]];
+      var b = estado.ponteiros[ids[1]];
+      return {
+        x: (a.x + b.x) / 2,
+        y: (a.y + b.y) / 2,
+        distancia: Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2))
+      };
+    }
+
+    function iniciarArrasto(evento) {
+      if (evento.pointerType === 'mouse' && evento.button !== 0 && evento.button !== 1 && evento.button !== 2) return;
+      estado.ponteiros[evento.pointerId] = posicaoEvento(evento);
+      var ids = Object.keys(estado.ponteiros);
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(evento.pointerId); } catch (erro) { /* ignora */ }
+      }
+      if (ids.length === 1) {
+        estado.arrastando = true;
+        estado.modo = (evento.button === 2 || evento.button === 1 || evento.shiftKey) ? 'pan' : 'orbit';
+        estado.ultimoX = evento.clientX;
+        estado.ultimoY = evento.clientY;
+        estado.ultimaPinch = 0;
+        canvas.classList.add('arrastando');
+      } else if (ids.length === 2) {
+        var dois = midpointDosPonteiros(ids);
+        estado.arrastando = false;
+        estado.modo = 'pinch';
+        estado.ultimoX = dois.x;
+        estado.ultimoY = dois.y;
+        estado.ultimaPinch = dois.distancia;
+      }
+      if (evento.pointerType !== 'mouse') evento.preventDefault();
+    }
+
+    function moverArrasto(evento) {
+      if (!estado.ponteiros[evento.pointerId]) return;
+      estado.ponteiros[evento.pointerId] = posicaoEvento(evento);
+      var ids = Object.keys(estado.ponteiros);
+      if (ids.length === 2) {
+        var dois = midpointDosPonteiros(ids);
+        if (estado.ultimaPinch > 1 && dois.distancia > 1) {
+          var fator = estado.ultimaPinch / dois.distancia;
+          estado.distancia = Math.max(10, Math.min(estado.casa ? estado.casa.raio * 40 : 1e7, estado.distancia * fator));
+          pan(dois.x - estado.ultimoX, dois.y - estado.ultimoY);
+        }
+        estado.ultimoX = dois.x;
+        estado.ultimoY = dois.y;
+        estado.ultimaPinch = dois.distancia;
+        agendarDesenho();
+        return;
+      }
+      if (!estado.arrastando) return;
+      var dx = evento.clientX - estado.ultimoX;
+      var dy = evento.clientY - estado.ultimoY;
+      estado.ultimoX = evento.clientX;
+      estado.ultimoY = evento.clientY;
+      if (estado.modo === 'pan') {
+        pan(dx, dy);
+      } else {
+        estado.yaw -= dx * 0.008;
+        estado.pitch = Math.max(-1.45, Math.min(1.45, estado.pitch + dy * 0.008));
+      }
+      agendarDesenho();
+    }
+
+    function pan(dx, dy) {
+      ajustarTamanho();
+      var cam = camera();
+      var foco = (estado.altura / 2) / Math.tan(FOV / 2);
+      var escala = estado.distancia / Math.max(1, foco);
+      for (var i = 0; i < 3; i += 1) {
+        estado.alvo[i] += (-dx * escala * cam.direita[i]) + (dy * escala * cam.cima[i]);
+      }
+    }
+
+    function terminarArrasto(evento) {
+      delete estado.ponteiros[evento.pointerId];
+      var ids = Object.keys(estado.ponteiros);
+      if (!ids.length) {
+        estado.arrastando = false;
+        estado.modo = '';
+        estado.ultimoX = 0;
+        estado.ultimoY = 0;
+        estado.ultimaPinch = 0;
+        canvas.classList.remove('arrastando');
+      } else if (ids.length === 1) {
+        var restante = estado.ponteiros[ids[0]];
+        estado.arrastando = true;
+        estado.modo = 'orbit';
+        estado.ultimoX = restante.x;
+        estado.ultimoY = restante.y;
+        estado.ultimaPinch = 0;
+      }
+    }
+
+    function roda(evento) {
+      evento.preventDefault();
+      ajustarTamanho();
+      var fator = Math.exp((evento.deltaY || 0) * 0.0012);
+      var minimo = estado.casa ? estado.casa.raio * 0.25 : 10;
+      var maximo = estado.casa ? estado.casa.raio * 40 : 1e7;
+      estado.distancia = Math.max(minimo, Math.min(maximo, estado.distancia * fator));
+      agendarDesenho();
+    }
+
+    canvas.addEventListener('pointerdown', iniciarArrasto);
+    canvas.addEventListener('pointermove', moverArrasto);
+    canvas.addEventListener('pointerup', terminarArrasto);
+    canvas.addEventListener('pointercancel', terminarArrasto);
+    canvas.addEventListener('wheel', roda, { passive: false });
+    canvas.addEventListener('contextmenu', function (evento) { evento.preventDefault(); });
+    canvas.addEventListener('dblclick', resetar);
+    global.addEventListener('resize', redimensionar);
+    if (global.ResizeObserver) {
+      var observador = new global.ResizeObserver(redimensionar);
+      observador.observe(canvas);
+    }
+
+    return {
+      setModel: definirModelo,
+      reset: resetar,
+      setShowGroups: definirGruposVisiveis,
+      redraw: redimensionar,
+      destroy: function () {
+        global.removeEventListener('resize', redimensionar);
+      }
+    };
+  }
+
+  global.MarcenariaViewer = { create: criar, caixaDaGeometria: caixaDaGeometria };
+})(window);
+
 (function () {
   'use strict';
 
   var api = window.sketchup || null;
   var Calc = window.MarcenariaCalc;
   var toastTimer = null;
+  var viewer = null;
 
   var CATALOGO_PADRAO = [
     { id: 'mdf-18', nome: 'MDF 18 mm', tipo: 'Chapa', espessura: 18, preco_m2: 95, unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 },
@@ -1335,7 +2093,7 @@ td.actions-cell { white-space: nowrap; }
     pecas: [],
     biblioteca: [],
     regras: Object.assign({}, REGRAS_PADRAO),
-    modelo: { nome: 'Nenhum modelo lido', arquivo: '', pecas: [], grupos: [], estruturas: 0, ignorados: 0, truncado: false, total: 0, unidades: 'mm' },
+    modelo: modeloVazio(),
     selecao: selecaoVazia(),
     derivados: { corte: { linhas: [], totais: {} }, materiais: { linhas: [], totais: {} }, orcamento: {} },
     versao: ''
@@ -1344,7 +2102,8 @@ td.actions-cell { white-space: nowrap; }
   var ui = {
     modeloVisao: 'arvore',
     gruposAbertos: {},
-    modeloAssinatura: ''
+    modeloAssinatura: '',
+    mostrarGrupos: true
   };
 
   var lab = {
@@ -1367,6 +2126,21 @@ td.actions-cell { white-space: nowrap; }
   function fmtNum(valor, casas) { return Calc.numero(valor, casas); }
   function fmtMoney(valor) { return 'R$ ' + Calc.numero(valor, 2); }
   function fmtMm(valor) { return Calc.numero(valor, 1) + ' mm'; }
+
+  function modeloVazio() {
+    return {
+      nome: 'Nenhum modelo lido',
+      arquivo: '',
+      pecas: [],
+      grupos: [],
+      estruturas: 0,
+      ignorados: 0,
+      truncado: false,
+      total: 0,
+      unidades: 'mm',
+      caixa: { min: [0, 0, 0], max: [0, 0, 0], tamanho: [0, 0, 0] }
+    };
+  }
 
   function selecaoVazia() {
     return {
@@ -1450,11 +2224,11 @@ td.actions-cell { white-space: nowrap; }
     renderOrcamento();
     renderParametros();
     renderLab();
-    $('#versao').textContent = 'v' + (state.versao || '0.5.0');
+    $('#versao').textContent = 'v' + (state.versao || '0.6.0');
   }
 
   function assinaturaModelo(m) {
-    return [m.arquivo || '', m.lido_em || '', m.total || 0, (m.grupos || []).length].join('|');
+    return [m.arquivo || '', m.lido_em || m.exportado_em || '', m.total || 0, (m.pecas || []).length, (m.grupos || []).length].join('|');
   }
 
   function prepararArvore(m) {
@@ -1643,7 +2417,9 @@ td.actions-cell { white-space: nowrap; }
     $('#modelo-arvore-tools').hidden = visao !== 'arvore';
     $('#btn-expandir-grupos').disabled = !grupos.length;
     $('#btn-recolher-grupos').disabled = !grupos.length;
+    $('#btn-export-model').disabled = !!(m.erro || (!pecas.length && !grupos.length));
 
+    renderViewer(m);
     if (m.erro) {
       $('#modelo-tabela').innerHTML = '<div class="notice">' + esc(m.erro) + '</div>';
       return;
@@ -1653,6 +2429,21 @@ td.actions-cell { white-space: nowrap; }
     } else {
       renderModeloArvore(m);
     }
+  }
+
+  function atualizarBotaoGrupos() {
+    var botao = $('#btn-viewer-grupos');
+    if (!botao) return;
+    var grupos = state.modelo && Array.isArray(state.modelo.grupos) ? state.modelo.grupos : [];
+    var temGrupos = grupos.some(function (grupo) { return !!grupo.geometria; });
+    botao.disabled = !temGrupos;
+    botao.textContent = ui.mostrarGrupos ? 'Ocultar grupos' : 'Mostrar grupos';
+    botao.setAttribute('aria-pressed', ui.mostrarGrupos && temGrupos ? 'true' : 'false');
+  }
+
+  function renderViewer(m) {
+    if (viewer) viewer.setModel(m);
+    atualizarBotaoGrupos();
   }
 
   function renderSelecao() {
@@ -2050,6 +2841,289 @@ td.actions-cell { white-space: nowrap; }
     notify('Valores atuais restaurados no laboratório.');
   }
 
+  function textoSimples(valor) {
+    return String(valor === null || valor === undefined ? '' : valor).trim();
+  }
+
+  function numeroFinito(valor) {
+    var n = Number(valor);
+    return isFinite(n) ? n : 0;
+  }
+
+  function vetor3(valor) {
+    if (!Array.isArray(valor) || valor.length < 3) return null;
+    var x = Number(valor[0]);
+    var y = Number(valor[1]);
+    var z = Number(valor[2]);
+    if (!isFinite(x) || !isFinite(y) || !isFinite(z)) return null;
+    return [x, y, z];
+  }
+
+  function normalizarGeometriaModelo(geometria) {
+    if (!geometria || typeof geometria !== 'object') return null;
+    var minimo = vetor3(geometria.min);
+    var maximo = vetor3(geometria.max);
+    var centro = vetor3(geometria.centro);
+    var tamanho = vetor3(geometria.tamanho);
+    var matriz = null;
+    if (Array.isArray(geometria.matriz) && geometria.matriz.length >= 3) {
+      var eixoX = vetor3(geometria.matriz[0]);
+      var eixoY = vetor3(geometria.matriz[1]);
+      var eixoZ = vetor3(geometria.matriz[2]);
+      if (eixoX && eixoY && eixoZ) matriz = [eixoX, eixoY, eixoZ];
+    }
+    var resultado = {};
+    if (minimo && maximo) {
+      resultado.min = minimo;
+      resultado.max = maximo;
+    }
+    if (centro && tamanho && matriz) {
+      resultado.centro = centro;
+      resultado.tamanho = tamanho;
+      resultado.matriz = matriz;
+    }
+    if (!resultado.min && !resultado.centro) return null;
+    return resultado;
+  }
+
+  function normalizarEnvelopeModelo(valor) {
+    if (!Array.isArray(valor) || !valor.length) return null;
+    var lista = [];
+    var i;
+    for (i = 0; i < valor.length; i += 1) {
+      var numero = Number(valor[i]);
+      if (!isFinite(numero)) return null;
+      lista.push(numero);
+    }
+    return lista;
+  }
+
+  function normalizarVerificacaoModelo(verificacao) {
+    if (!verificacao || typeof verificacao !== 'object') {
+      return { status: 'ok', resumo: '', alertas: [] };
+    }
+    return {
+      status: textoSimples(verificacao.status) || 'ok',
+      resumo: textoSimples(verificacao.resumo),
+      alertas: Array.isArray(verificacao.alertas) ? verificacao.alertas.map(textoSimples).filter(Boolean) : []
+    };
+  }
+
+  function normalizarGrupoModelo(grupo, indice) {
+    if (!grupo || typeof grupo !== 'object' || Array.isArray(grupo)) return null;
+    var nome = textoSimples(grupo.nome) || ('Grupo ' + (indice + 1));
+    return {
+      id: textoSimples(grupo.id) || ('grp-import-' + (indice + 1)),
+      nome: nome,
+      caminho: textoSimples(grupo.caminho) || nome,
+      pai_id: grupo.pai_id ? textoSimples(grupo.pai_id) : null,
+      profundidade: Math.max(0, Math.floor(numeroFinito(grupo.profundidade))),
+      ordem: Math.floor(numeroFinito(grupo.ordem)) || (indice + 1),
+      tipo_entidade: textoSimples(grupo.tipo_entidade) === 'Componente' ? 'Componente' : 'Grupo',
+      definicao: textoSimples(grupo.definicao),
+      material: textoSimples(grupo.material),
+      tag: textoSimples(grupo.tag),
+      filhos: Math.max(0, Math.floor(numeroFinito(grupo.filhos))),
+      expandido: grupo.expandido !== false,
+      envelope: normalizarEnvelopeModelo(grupo.envelope) || [],
+      geometria: normalizarGeometriaModelo(grupo.geometria)
+    };
+  }
+
+  function normalizarPecaModelo(peca, indice) {
+    if (!peca || typeof peca !== 'object' || Array.isArray(peca)) return null;
+    var comprimento = numeroFinito(peca.comprimento);
+    var largura = numeroFinito(peca.largura);
+    var espessura = numeroFinito(peca.espessura);
+    if (!(comprimento > 0 && largura > 0 && espessura > 0)) return null;
+    var nome = textoSimples(peca.nome) || ('Peça ' + (indice + 1));
+    var tipo = textoSimples(peca.tipo).toLowerCase() === 'estrutura' ? 'estrutura' : 'placa';
+    return {
+      id: textoSimples(peca.id) || ('skp-import-' + (indice + 1)),
+      nome: nome,
+      caminho: textoSimples(peca.caminho) || nome,
+      pai_id: peca.pai_id ? textoSimples(peca.pai_id) : null,
+      profundidade: Math.max(0, Math.floor(numeroFinito(peca.profundidade))),
+      ordem: Math.floor(numeroFinito(peca.ordem)) || (indice + 1),
+      tipo: tipo,
+      material: textoSimples(peca.material),
+      tag: textoSimples(peca.tag),
+      definicao: textoSimples(peca.definicao),
+      comprimento: comprimento,
+      largura: largura,
+      espessura: espessura,
+      envelope: normalizarEnvelopeModelo(peca.envelope) || [comprimento, largura, espessura],
+      eixo_espessura: Math.max(0, Math.min(2, Math.floor(numeroFinito(peca.eixo_espessura)))),
+      origem_id: textoSimples(peca.origem_id),
+      geometria: normalizarGeometriaModelo(peca.geometria),
+      verificacao: normalizarVerificacaoModelo(peca.verificacao)
+    };
+  }
+
+  function caixaDoModeloImportado(caixaOriginal, pecas, grupos) {
+    var caixa = caixaOriginal && typeof caixaOriginal === 'object' ? caixaOriginal : {};
+    var minimo = vetor3(caixa.min);
+    var maximo = vetor3(caixa.max);
+    if (minimo && maximo) {
+      var tamanho = vetor3(caixa.tamanho) || [
+        maximo[0] - minimo[0],
+        maximo[1] - minimo[1],
+        maximo[2] - minimo[2]
+      ];
+      return { min: minimo, max: maximo, tamanho: tamanho };
+    }
+    var minimos = [];
+    var maximos = [];
+    (pecas.concat(grupos)).forEach(function (item) {
+      if (!item.geometria) return;
+      var itemMin = vetor3(item.geometria.min);
+      var itemMax = vetor3(item.geometria.max);
+      if (itemMin && itemMax) {
+        minimos.push(itemMin);
+        maximos.push(itemMax);
+      }
+    });
+    if (!minimos.length) return { min: [0, 0, 0], max: [0, 0, 0], tamanho: [0, 0, 0] };
+    var min = [0, 1, 2].map(function (indice) {
+      return Math.min.apply(null, minimos.map(function (ponto) { return ponto[indice]; }));
+    });
+    var max = [0, 1, 2].map(function (indice) {
+      return Math.max.apply(null, maximos.map(function (ponto) { return ponto[indice]; }));
+    });
+    return {
+      min: min,
+      max: max,
+      tamanho: [max[0] - min[0], max[1] - min[1], max[2] - min[2]]
+    };
+  }
+
+  function normalizarPacoteModelo(bruto, nomeArquivo) {
+    if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+    if (textoSimples(bruto.formato) !== 'poam-modelo') return null;
+    if (Number(bruto.versao) !== 1) return null;
+    if (!Array.isArray(bruto.pecas) || !Array.isArray(bruto.grupos)) return null;
+
+    var grupos = [];
+    var idsGrupos = {};
+    bruto.grupos.forEach(function (item, indice) {
+      var grupo = normalizarGrupoModelo(item, indice);
+      if (!grupo) return;
+      var base = grupo.id;
+      var contador = 1;
+      while (Object.prototype.hasOwnProperty.call(idsGrupos, grupo.id)) {
+        contador += 1;
+        grupo.id = base + '-' + contador;
+      }
+      idsGrupos[grupo.id] = true;
+      grupos.push(grupo);
+    });
+    grupos.forEach(function (grupo) {
+      if (grupo.pai_id && !Object.prototype.hasOwnProperty.call(idsGrupos, grupo.pai_id)) grupo.pai_id = null;
+      if (grupo.pai_id === grupo.id) grupo.pai_id = null;
+    });
+
+    var pecas = [];
+    bruto.pecas.forEach(function (item, indice) {
+      var peca = normalizarPecaModelo(item, indice);
+      if (!peca) return;
+      if (peca.pai_id && !Object.prototype.hasOwnProperty.call(idsGrupos, peca.pai_id)) peca.pai_id = null;
+      pecas.push(peca);
+    });
+    if (!pecas.length && !grupos.length) return null;
+
+    var estatisticasOriginais = bruto.estatisticas && typeof bruto.estatisticas === 'object' ? bruto.estatisticas : {};
+    var caixa = caixaDoModeloImportado(bruto.caixa, pecas, grupos);
+    var estruturas = Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.estruturas)));
+    var ignorados = Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.ignorados)));
+    var estatisticas = {
+      pecas: pecas.length,
+      placas: pecas.filter(function (peca) { return peca.tipo !== 'estrutura'; }).length,
+      grupos: grupos.length,
+      estruturas: estruturas,
+      ignorados: ignorados,
+      truncado: estatisticasOriginais.truncado === true || bruto.truncado === true,
+      selecionados: Math.max(0, Math.floor(numeroFinito(estatisticasOriginais.selecionados))),
+      selecao: estatisticasOriginais.selecao === true || bruto.selecao === true
+    };
+
+    return {
+      formato: 'poam-modelo',
+      versao: 1,
+      gerado_por: textoSimples(bruto.gerado_por),
+      exportado_em: textoSimples(bruto.exportado_em),
+      nome: textoSimples(bruto.nome) || 'Modelo importado',
+      arquivo: textoSimples(nomeArquivo) || textoSimples(bruto.arquivo) || 'modelo.json',
+      arquivo_original: textoSimples(bruto.arquivo),
+      unidades: 'mm',
+      unidades_originais: textoSimples(bruto.unidades_originais) || textoSimples(bruto.unidades) || 'mm',
+      caixa: caixa,
+      estatisticas: estatisticas,
+      estruturas: estruturas,
+      ignorados: ignorados,
+      truncado: estatisticas.truncado,
+      total: pecas.length,
+      grupos: grupos,
+      pecas: pecas
+    };
+  }
+
+  function materialIdPorNome(nome) {
+    var alvo = Calc.normalizar(nome);
+    if (!alvo) return '';
+    var itens = state.catalogo || [];
+    var i;
+    for (i = 0; i < itens.length; i += 1) {
+      if (Calc.normalizar(itens[i].nome) === alvo) return String(itens[i].id);
+    }
+    return '';
+  }
+
+  function pecasImportadasDoModelo(modelo) {
+    var pecas = modelo && Array.isArray(modelo.pecas) ? modelo.pecas : [];
+    var agora = Date.now();
+    var resultado = [];
+    pecas.forEach(function (peca) {
+      if (!peca || peca.tipo === 'estrutura') return;
+      if (!(peca.comprimento > 0 && peca.largura > 0 && peca.espessura > 0)) return;
+      resultado.push({
+        id: 'peca-modelo-' + agora + '-' + (resultado.length + 1),
+        nome: peca.nome || 'Peça',
+        material_id: materialIdPorNome(peca.material),
+        material_nome: peca.material || '',
+        comprimento: Number(peca.comprimento),
+        largura: Number(peca.largura),
+        espessura: Number(peca.espessura),
+        quantidade: 1,
+        fita_modo: '4',
+        origem: 'SketchUp',
+        origem_id: peca.origem_id || '',
+        chave_semantica: peca.caminho || '',
+        observacao: peca.tag ? ('Tag: ' + peca.tag) : '',
+        tipo: 'placa'
+      });
+    });
+    return resultado;
+  }
+
+  function importarModelo(bruto, nomeArquivo) {
+    var modelo = normalizarPacoteModelo(bruto, nomeArquivo);
+    if (!modelo) {
+      notify('Arquivo JSON não é um modelo POAM válido (formato poam-modelo v1).');
+      return false;
+    }
+    state.modelo = modelo;
+    ui.gruposAbertos = {};
+    ui.modeloAssinatura = '';
+    var novas = pecasImportadasDoModelo(modelo);
+    var manuais = (state.pecas || []).filter(function (peca) { return peca.origem !== 'SketchUp'; });
+    state.pecas = manuais.concat(novas);
+    state.derivados = calcularLocal();
+    persist(novas.length
+      ? 'Modelo importado: ' + novas.length + ' peça(s) preenchida(s) automaticamente na aba Peças.'
+      : 'Modelo importado, mas nenhuma placa foi encontrada para preencher a lista de peças.');
+    return true;
+  }
+
   function receive(data) {
     if (!data || typeof data !== 'object') return;
     state.schema_version = data.schema_version || state.schema_version;
@@ -2057,7 +3131,11 @@ td.actions-cell { white-space: nowrap; }
     state.pecas = Array.isArray(data.pecas) ? data.pecas : [];
     state.biblioteca = Array.isArray(data.biblioteca) ? data.biblioteca : [];
     state.regras = data.regras && typeof data.regras === 'object' ? data.regras : {};
-    state.modelo = data.modelo && typeof data.modelo === 'object' ? data.modelo : state.modelo;
+    if (data.modelo === null) {
+      state.modelo = modeloVazio();
+    } else if (data.modelo && typeof data.modelo === 'object') {
+      state.modelo = data.modelo;
+    }
     state.selecao = data.selecao && typeof data.selecao === 'object' ? data.selecao : selecaoVazia();
     state.derivados = data.derivados && typeof data.derivados === 'object' ? data.derivados : state.derivados;
     state.versao = data.versao || state.versao;
@@ -2076,6 +3154,9 @@ td.actions-cell { white-space: nowrap; }
 
   function persist(mensagem) {
     var payload = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras };
+    if (state.modelo && state.modelo.formato === 'poam-modelo' && Array.isArray(state.modelo.pecas)) {
+      payload.modelo = state.modelo;
+    }
     if (apiCall('save_state', JSON.stringify(payload))) {
       setStatus('Salvando...', 'busy');
     } else {
@@ -2112,11 +3193,21 @@ td.actions-cell { white-space: nowrap; }
   }
 
   function addModelParts() {
-    if (!apiCall('add_model_parts', JSON.stringify({ substituir: true }))) {
-      notify('Disponível dentro do SketchUp, após ler o modelo.');
+    if (apiCall('add_model_parts', JSON.stringify({ substituir: true }))) {
+      setStatus('Importando peças...', 'busy');
       return;
     }
-    setStatus('Importando peças...', 'busy');
+    if (state.modelo && Array.isArray(state.modelo.pecas) && state.modelo.pecas.length) {
+      var novas = pecasImportadasDoModelo(state.modelo);
+      var manuais = (state.pecas || []).filter(function (peca) { return peca.origem !== 'SketchUp'; });
+      state.pecas = manuais.concat(novas);
+      state.derivados = calcularLocal();
+      persist(novas.length
+        ? novas.length + ' peça(s) importada(s) do modelo.'
+        : 'Nenhuma placa no modelo para importar.');
+      return;
+    }
+    notify('Leia o modelo no SketchUp ou importe um modelo JSON primeiro.');
   }
 
   function addSelectionParts() {
@@ -2158,13 +3249,99 @@ td.actions-cell { white-space: nowrap; }
 
   function exportJson() {
     if (apiCall('export_json')) return;
-    baixar('marcenaria-dados.json', JSON.stringify({ catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras }, null, 2), 'application/json');
+    var dados = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras };
+    if (state.modelo && state.modelo.formato === 'poam-modelo' && Array.isArray(state.modelo.pecas)) {
+      dados.modelo = state.modelo;
+    }
+    baixar('marcenaria-dados.json', JSON.stringify(dados, null, 2), 'application/json');
     notify('JSON baixado pelo navegador.');
   }
 
   function importJson() {
     if (apiCall('import_json')) return;
     notify('A importação de JSON está disponível dentro do SketchUp.');
+  }
+
+  var CHAVES_PECA_MODELO = [
+    'id', 'nome', 'caminho', 'pai_id', 'profundidade', 'ordem', 'tipo', 'material', 'tag', 'definicao',
+    'comprimento', 'largura', 'espessura', 'envelope', 'eixo_espessura', 'origem_id', 'geometria', 'verificacao'
+  ];
+  var CHAVES_GRUPO_MODELO = [
+    'id', 'nome', 'caminho', 'pai_id', 'profundidade', 'ordem', 'tipo_entidade', 'definicao',
+    'material', 'tag', 'filhos', 'expandido', 'envelope', 'geometria'
+  ];
+
+  function slugArquivo(nome) {
+    var base = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    base = base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!base) base = 'modelo';
+    return base.slice(0, 40).replace(/-+$/g, '') || 'modelo';
+  }
+
+  function copiarCamposModelo(item, chaves) {
+    var destino = {};
+    chaves.forEach(function (chave) {
+      if (Object.prototype.hasOwnProperty.call(item, chave) && item[chave] !== undefined) {
+        destino[chave] = item[chave];
+      }
+    });
+    return destino;
+  }
+
+  function montarPacoteModelo(modelo) {
+    var pecas = (Array.isArray(modelo.pecas) ? modelo.pecas : []).map(function (item) {
+      return copiarCamposModelo(item, CHAVES_PECA_MODELO);
+    });
+    var grupos = (Array.isArray(modelo.grupos) ? modelo.grupos : []).map(function (item) {
+      return copiarCamposModelo(item, CHAVES_GRUPO_MODELO);
+    });
+    var agora = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    return {
+      formato: 'poam-modelo',
+      versao: 1,
+      gerado_por: 'POAM · Ferramenta web' + (state.versao ? ' ' + state.versao : ''),
+      exportado_em: agora,
+      nome: textoSimples(modelo.nome) || 'Modelo sem título',
+      arquivo: textoSimples(modelo.arquivo),
+      unidades: 'mm',
+      unidades_originais: textoSimples(modelo.unidades_originais) || textoSimples(modelo.unidades) || 'mm',
+      caixa: caixaDoModeloImportado(modelo.caixa, pecas, grupos),
+      estatisticas: {
+        pecas: pecas.length,
+        placas: pecas.filter(function (item) { return item.tipo !== 'estrutura'; }).length,
+        grupos: grupos.length,
+        estruturas: Math.max(0, Math.floor(numeroFinito(modelo.estruturas))),
+        ignorados: Math.max(0, Math.floor(numeroFinito(modelo.ignorados))),
+        truncado: modelo.truncado === true,
+        selecionados: 0,
+        selecao: false
+      },
+      grupos: grupos,
+      pecas: pecas
+    };
+  }
+
+  function importModel() {
+    if (!apiCall('import_model_json')) {
+      notify('A importação de modelo JSON está disponível na ferramenta web.');
+    }
+  }
+
+  function exportModel() {
+    if (apiCall('export_model_json', JSON.stringify(opcoesLeitura()))) {
+      setStatus('Exportando modelo...', 'busy');
+      return;
+    }
+    var m = state.modelo || {};
+    var pecas = Array.isArray(m.pecas) ? m.pecas : [];
+    var grupos = Array.isArray(m.grupos) ? m.grupos : [];
+    if (!pecas.length && !grupos.length) {
+      notify('Leia o modelo no SketchUp ou importe um modelo JSON antes de exportar.');
+      return;
+    }
+    var pacote = montarPacoteModelo(m);
+    baixar(slugArquivo(m.nome) + '-modelo.json', JSON.stringify(pacote, null, 2), 'application/json');
+    notify('Modelo JSON baixado pelo navegador.');
   }
 
   function resetState() {
@@ -2177,8 +3354,11 @@ td.actions-cell { white-space: nowrap; }
     state.pecas = [];
     state.biblioteca = [];
     state.regras = Object.assign({}, REGRAS_PADRAO);
+    state.modelo = modeloVazio();
     state.selecao = selecaoVazia();
     state.derivados = calcularLocal();
+    ui.gruposAbertos = {};
+    ui.modeloAssinatura = '';
     renderAll();
     notify('Padrões restaurados na prévia.');
   }
@@ -2217,7 +3397,18 @@ td.actions-cell { white-space: nowrap; }
     }
   }
 
+  function iniciarViewer() {
+    if (viewer || !window.MarcenariaViewer) return;
+    viewer = window.MarcenariaViewer.create($('#viewer-canvas'), {
+      empty: $('#viewer-empty'),
+      legend: $('#viewer-legenda')
+    });
+    if (viewer) viewer.setShowGroups(ui.mostrarGrupos);
+  }
+
   function init() {
+    iniciarViewer();
+
     $$('#tabs button').forEach(function (botao) {
       botao.addEventListener('click', function () {
         $$('#tabs button').forEach(function (b) {
@@ -2257,6 +3448,16 @@ td.actions-cell { white-space: nowrap; }
     $('#btn-scan').addEventListener('click', scanModel);
     $('#btn-open-skp').addEventListener('click', function () {
       if (!apiCall('import_file')) notify('Disponível dentro do SketchUp.');
+    });
+    $('#btn-import-model').addEventListener('click', importModel);
+    $('#btn-export-model').addEventListener('click', exportModel);
+    $('#btn-viewer-reset').addEventListener('click', function () {
+      if (viewer) viewer.reset();
+    });
+    $('#btn-viewer-grupos').addEventListener('click', function () {
+      ui.mostrarGrupos = !ui.mostrarGrupos;
+      if (viewer) viewer.setShowGroups(ui.mostrarGrupos);
+      atualizarBotaoGrupos();
     });
     $('#btn-add-model').addEventListener('click', addModelParts);
     $('#btn-add-model-2').addEventListener('click', addModelParts);
@@ -2424,6 +3625,7 @@ td.actions-cell { white-space: nowrap; }
     window.Marcenaria = {
       receive: receive,
       notify: notify,
+      importModel: importarModelo,
       simulation: function (data) {
         if (!data) return;
         lab.resultado = data.orcamento || null;
