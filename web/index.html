@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ferramenta web de marcenaria: catálogo, peças, biblioteca, listas de corte e materiais, orçamento, laboratório de custos e visualizador 3D com importação de .skp, .dxf, .obj, .stl, .gltf, .glb e poam-modelo no navegador.">
+  <meta name="description" content="Ferramenta web de marcenaria: catálogo, peças, biblioteca, lista de materiais, orçamento, simulação de custos e visualizador 3D com importação de .skp, .dxf, .obj, .stl, .gltf, .glb e poam-modelo no navegador.">
   <title>POAM · Ferramenta web de marcenaria</title>
   <link rel="icon" href="data:,">
   <style>:root {
@@ -254,6 +254,10 @@ input:focus, select:focus { border-color: #7fb394; }
 .web-app .plugin-only { display: none !important; }
 
 .viewer-card .card-head { align-items: flex-start; }
+.viewer-card > summary { cursor: pointer; font-weight: 700; }
+.viewer-card[open] > summary { margin-bottom: 14px; }
+#materiais-tabela input { min-width: 135px; width: 100%; }
+#form-catalogo-externo textarea { width: 100%; min-height: 85px; font: inherit; }
 .viewer-wrap {
   position: relative;
   height: 380px;
@@ -624,9 +628,9 @@ td.actions-cell { white-space: nowrap; }
   </div>
   <header class="app-header">
     <div>
-      <span class="eyebrow">Ferramenta web · <span id="versao">v0.7.0 web</span></span>
+      <span class="eyebrow">Ferramenta web · <span id="versao">v0.8.0 web</span></span>
       <h1>Ferramentas de marcenaria</h1>
-      <p>Catálogo, peças, biblioteca, listas de corte e materiais, orçamento e laboratório de custos. Importe o modelo JSON do plugin ou arquivos 3D (.skp, .dxf, .obj, .stl, .gltf e .glb) para visualizar em 3D. Os dados ficam salvos neste navegador.</p>
+      <p>Catálogo, peças, biblioteca, lista de materiais, orçamento e simulação de custos. Importe o modelo JSON do plugin ou arquivos 3D (.skp, .dxf, .obj, .stl, .gltf e .glb) para visualizar em 3D. Os dados ficam salvos neste navegador.</p>
     </div>
     <div class="header-status" title="Estado da extensão">
       <span id="status-dot" class="status-dot"></span>
@@ -635,13 +639,12 @@ td.actions-cell { white-space: nowrap; }
   </header>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Seções da extensão">
-    <button role="tab" data-tab="importar" aria-selected="false">Importar</button>
+    <button role="tab" data-tab="importar" class="active" aria-selected="true">Importar</button>
     <button role="tab" data-tab="catalogo" aria-selected="false">Catálogo</button>
-    <button role="tab" data-tab="pecas" class="active" aria-selected="true">Peças</button>
-    <button role="tab" data-tab="corte" aria-selected="false">Lista de corte</button>
+    <button role="tab" data-tab="pecas" aria-selected="false">Peças</button>
     <button role="tab" data-tab="materiais" aria-selected="false">Lista de materiais</button>
     <button role="tab" data-tab="orcamento" aria-selected="false">Orçamento</button>
-    <button role="tab" data-tab="laboratorio" aria-selected="false">Laboratório</button>
+    <button role="tab" data-tab="laboratorio" aria-selected="false">Simulação &amp; Total</button>
   </nav>
 
   <main>
@@ -651,7 +654,7 @@ td.actions-cell { white-space: nowrap; }
       <a href="../solicitar/">Solicitar o plugin</a>
     </div>
 
-    <section class="tab-panel" id="tab-importar" role="tabpanel">
+    <section class="tab-panel active" id="tab-importar" role="tabpanel">
       <div class="section-head">
         <div>
           <h2>Importar do modelo</h2>
@@ -673,6 +676,11 @@ td.actions-cell { white-space: nowrap; }
       </div>
 
       <p class="hint web-only web-formatos" id="modelo-formatos">Formatos aceitos para importação direta: <code>.json</code> (poam-modelo), <code>.skp</code>, <code>.dxf</code> (ASCII), <code>.obj</code>, <code>.stl</code>, <code>.gltf</code> e <code>.glb</code>. Arquivos <code>.dwg</code> e <code>.cad</code> genéricos exibem orientação para exportar em DXF ou em outro formato compatível.</p>
+      <div class="card">
+        <h3>Itens encontrados — selecionar no 3D</h3>
+        <p class="hint" id="viewer-selecao-status" role="status">Nenhum item selecionado.</p>
+        <div class="table-wrap" id="modelo-itens"></div>
+      </div>
 
       <div class="metrics">
         <div class="metric-card"><span class="metric-label">Modelo</span><strong id="modelo-nome">Nenhum modelo lido</strong><small id="modelo-arquivo">—</small></div>
@@ -683,7 +691,8 @@ td.actions-cell { white-space: nowrap; }
         <div class="metric-card"><span class="metric-label">Geometria 3D</span><strong id="modelo-geometria">—</strong><small id="modelo-geometria-info">sem geometria</small></div>
       </div>
 
-      <div class="card viewer-card">
+      <details class="card viewer-card" id="viewer-details">
+        <summary>Visualização 3D — mostrar / ocultar</summary>
         <div class="card-head">
           <div>
             <h3>Visualização 3D</h3>
@@ -703,7 +712,7 @@ td.actions-cell { white-space: nowrap; }
           <div class="viewer-empty" id="viewer-empty">Leia o modelo no SketchUp ou importe um modelo 3D (.json, .skp, .dxf, .obj, .stl, .gltf ou .glb) para visualizar em 3D.</div>
           <div class="viewer-legenda" id="viewer-legenda" aria-label="Materiais e malhas do modelo"></div>
         </div>
-      </div>
+      </details>
 
       <div class="card plugin-only">
         <div class="card-head">
@@ -743,7 +752,7 @@ td.actions-cell { white-space: nowrap; }
         </div>
         <div class="table-wrap" id="modelo-tabela"></div>
       </div>
-      <p class="hint" id="modelo-dica">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e ficam fora da lista de corte. Na visão por grupos, clique no nome para abrir ou fechar o componente. Exporte o modelo em JSON para visualizar e preencher as peças automaticamente na ferramenta web, que também importa diretamente arquivos .skp, .dxf, .obj, .stl, .gltf e .glb para visualização em 3D.</p>
+      <p class="hint" id="modelo-dica">A leitura não altera o modelo. Placas com espessura acima do limite são tratadas como estruturas e não entram no orçamento. Na visão por grupos, clique no nome para abrir ou fechar o componente. Exporte o modelo em JSON para visualizar e preencher as peças automaticamente na ferramenta web, que também importa diretamente arquivos .skp, .dxf, .obj, .stl, .gltf e .glb para visualização em 3D.</p>
     </section>
 
     <section class="tab-panel" id="tab-catalogo" role="tabpanel">
@@ -767,9 +776,26 @@ td.actions-cell { white-space: nowrap; }
         </form>
       </div>
       <div class="card"><div class="table-wrap" id="catalogo-tabela"></div></div>
+      <div class="card">
+        <h3>Importar materiais externos</h3>
+        <p class="hint">Cole um nome por linha ou um array JSON com nome, espessura e preco_m2. Os materiais serão adicionados sem duplicar nomes.</p>
+        <form id="form-catalogo-externo">
+          <label class="field"><span>Lista de materiais</span><textarea name="dados" rows="4" required placeholder='[{"nome":"MDF branco","espessura":18,"preco_m2":95}]'></textarea></label>
+          <button class="btn secondary" type="submit">Adicionar ao catálogo</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Dados locais</h3></div>
+        <div class="actions">
+          <button class="btn secondary" id="btn-export-json" type="button">Exportar dados (.json)</button>
+          <button class="btn secondary" id="btn-import-json" type="button">Importar dados (.json)</button>
+          <button class="btn danger-ghost" id="btn-reset" type="button">Restaurar padrões</button>
+        </div>
+        <p class="hint">Faça backup do catálogo, peças, biblioteca e parâmetros ou importe dados externos em JSON.</p>
+      </div>
     </section>
 
-    <section class="tab-panel active" id="tab-pecas" role="tabpanel">
+    <section class="tab-panel" id="tab-pecas" role="tabpanel">
       <div class="section-head">
         <div>
           <h2>Peças para corte</h2>
@@ -816,40 +842,27 @@ td.actions-cell { white-space: nowrap; }
       </div>
 
       <div class="card"><div class="table-wrap" id="pecas-tabela"></div></div>
-    </section>
-
-    <section class="tab-panel" id="tab-corte" role="tabpanel">
-      <div class="section-head">
-        <div>
-          <h2>Lista de corte</h2>
-          <p>Peças iguais são agrupadas. A lista não faz otimização de chapa; use-a como base para o plano de corte.</p>
-        </div>
-        <button class="btn primary" id="btn-export-corte" type="button">Exportar CSV</button>
+      <div class="card">
+        <h3>Componentes individuais do modelo</h3>
+        <p class="hint">Adicione cada instância separadamente, mesmo quando os nomes se repetem.</p>
+        <div class="table-wrap" id="modelo-individuais"></div>
       </div>
-      <div class="metrics" id="corte-metricas"></div>
-      <div class="card"><div class="table-wrap" id="corte-tabela"></div></div>
-      <p class="hint">Fita calculada pelo perímetro dos lados selecionados em cada peça. Peso estimado pela densidade do material.</p>
     </section>
 
     <section class="tab-panel" id="tab-materiais" role="tabpanel">
       <div class="section-head">
         <div>
           <h2>Lista de materiais</h2>
-          <p>Quantidades e custos por material, com perda, fita, ferragens, mão de obra e margem. Os preços vêm do catálogo.</p>
+          <p>Componentes do modelo importado. Os nomes de entrega são locais e não alteram o SketchUp.</p>
         </div>
         <button class="btn primary" id="btn-export-materiais" type="button">Exportar CSV</button>
       </div>
-      <div class="metrics" id="materiais-metricas"></div>
       <div class="card"><div class="table-wrap" id="materiais-tabela"></div></div>
-      <div class="card">
-        <div class="card-head"><h3>Resumo de custos</h3></div>
-        <div class="table-wrap" id="materiais-custos"></div>
-      </div>
-      <div class="card">
+      <div class="card" id="parametros-orcamento">
         <div class="card-head">
           <div>
             <h3>Parâmetros de custo</h3>
-            <p class="hint">A lista de materiais aplica estes parâmetros sobre os preços cadastrados no catálogo.</p>
+            <p class="hint">O orçamento aplica estes parâmetros aos preços do catálogo.</p>
           </div>
         </div>
         <form id="form-regras" class="form-grid">
@@ -863,25 +876,17 @@ td.actions-cell { white-space: nowrap; }
         </form>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h3>Dados locais</h3></div>
-        <div class="actions">
-          <button class="btn secondary" id="btn-export-json" type="button">Exportar dados (.json)</button>
-          <button class="btn secondary" id="btn-import-json" type="button">Importar dados (.json)</button>
-          <button class="btn danger-ghost" id="btn-reset" type="button">Restaurar padrões</button>
-        </div>
-        <p class="hint">O JSON inclui catálogo, peças, biblioteca e parâmetros de custo. Útil para backup ou para levar os dados para outro computador. Na ferramenta web, o modelo importado também fica salvo neste navegador. O modelo exportado pelo SketchUp usa o formato <code>poam-modelo</code> v1 e pode ser importado na aba Importar da ferramenta web, junto com arquivos .skp, .dxf, .obj, .stl, .gltf e .glb para visualização em 3D.</p>
-      </div>
     </section>
 
     <section class="tab-panel" id="tab-orcamento" role="tabpanel">
       <div class="section-head">
         <div>
           <h2>Orçamento estimado</h2>
-          <p>Derivado da lista de materiais: material, perda, fita, ferragens, mão de obra e margem. Valores locais, sem impostos.</p>
+          <p>Custos por material, perda, fita, ferragens, mão de obra e margem. Valores locais, sem impostos.</p>
         </div>
         <button class="btn primary" id="btn-export-orcamento" type="button">Exportar CSV</button>
       </div>
+      <div id="orcamento-parametros-slot"></div>
       <div class="metrics" id="orcamento-metricas"></div>
       <div class="card"><div class="table-wrap" id="orcamento-tabela"></div></div>
       <p class="hint">Estimativa para conferência. Não substitui cotação de fornecedores nem validação técnica do projeto.</p>
@@ -890,7 +895,7 @@ td.actions-cell { white-space: nowrap; }
     <section class="tab-panel" id="tab-laboratorio" role="tabpanel">
       <div class="section-head">
         <div>
-          <h2>Laboratório de custos</h2>
+          <h2>Simulação &amp; Total</h2>
           <p>Simule preços de materiais e parâmetros sem alterar o orçamento salvo. O cálculo usa as peças e o catálogo locais.</p>
         </div>
         <div class="actions">
@@ -899,6 +904,7 @@ td.actions-cell { white-space: nowrap; }
         </div>
       </div>
 
+      <div class="metrics" id="total-atual"></div>
       <div class="card">
         <div class="card-head">
           <h3>Cenário</h3>
@@ -921,7 +927,7 @@ td.actions-cell { white-space: nowrap; }
 
       <div class="metrics" id="lab-metricas"></div>
       <div class="card"><div class="table-wrap" id="lab-resultado"></div></div>
-      <p class="hint">O laboratório é uma simulação. Use "Aplicar ao catálogo" para transformar o cenário nos novos preços e parâmetros salvos.</p>
+      <p class="hint">A simulação não altera o orçamento. Use "Aplicar ao catálogo" para salvar os preços e parâmetros do cenário.</p>
     </section>
   </main>
 
@@ -968,6 +974,7 @@ td.actions-cell { white-space: nowrap; }
       catalogo: Array.isArray(dados.catalogo) ? dados.catalogo : padrao().catalogo,
       pecas: Array.isArray(dados.pecas) ? dados.pecas : [],
       biblioteca: Array.isArray(dados.biblioteca) ? dados.biblioteca : [],
+      apresentacao: dados.apresentacao && typeof dados.apresentacao === 'object' ? dados.apresentacao : {},
       regras: dados.regras && typeof dados.regras === 'object'
         ? Object.assign({}, REGRAS_PADRAO, dados.regras)
         : Object.assign({}, REGRAS_PADRAO),
@@ -1014,7 +1021,7 @@ td.actions-cell { white-space: nowrap; }
     var calculado = calcular(normalizado);
     var payload = Object.assign({}, normalizado, {
       derivados: calculado,
-      versao: '0.7.0 web'
+      versao: '0.8.0 web'
     });
     if (mensagem) payload.mensagem = mensagem;
     window.Marcenaria.receive(payload);
@@ -1444,16 +1451,6 @@ td.actions-cell { white-space: nowrap; }
     }).join('\r\n') + '\r\n';
   }
 
-  function csvCorte(derivados) {
-    var linhas = (derivados && derivados.corte && derivados.corte.linhas) || [];
-    return csvLinhas(
-      ['Material', 'Espessura (mm)', 'Comprimento (mm)', 'Largura (mm)', 'Quantidade', 'Área (m²)', 'Fita (m)', 'Peso (kg)', 'Peças'],
-      linhas.map(function (l) {
-        return [l.material_nome, numero(l.espessura, 1), numero(l.comprimento, 1), numero(l.largura, 1), l.quantidade, numero(l.area_m2, 3), numero(l.fita_m, 2), numero(l.peso_kg, 2), (l.pecas || []).join(', ')];
-      })
-    );
-  }
-
   function csvMateriais(derivados) {
     var m = (derivados && derivados.materiais) || {};
     var linhas = (m.linhas || []).map(function (l) {
@@ -1505,7 +1502,6 @@ td.actions-cell { white-space: nowrap; }
     numero: numero,
     normalizar: normalizar,
     calcular: calcular,
-    csvCorte: csvCorte,
     csvMateriais: csvMateriais,
     csvOrcamento: csvOrcamento
   };
@@ -3056,21 +3052,22 @@ td.actions-cell { white-space: nowrap; }
     return { min: minimo, max: maximo };
   }
 
-  function montarCena(dados) {
+  function montarCena(dados, selecionados) {
+    selecionados = selecionados || {};
     var pecasOriginais = Array.isArray(dados.pecas) ? dados.pecas : [];
     var gruposOriginais = Array.isArray(dados.grupos) ? dados.grupos : [];
     var malhasOriginais = Array.isArray(dados.malhas) ? dados.malhas : [];
     var linhasOriginais = Array.isArray(dados.linhas) ? dados.linhas : [];
 
     var caixas = [];
-    pecasOriginais.forEach(function (peca) {
+    pecasOriginais.forEach(function (peca, indice) {
       if (!peca || typeof peca !== 'object') return;
       var caixa = caixaDaGeometria(peca.geometria);
       if (!caixa) return;
       var estrutura = peca.tipo === 'estrutura';
       caixas.push({
         nomeMaterial: estrutura ? 'Estrutura' : (peca.material || 'Sem material'),
-        cor: estrutura ? '#8a9a92' : corDoMaterial(peca.material),
+        cor: selecionados['p:' + indice] ? '#ffb000' : (estrutura ? '#8a9a92' : corDoMaterial(peca.material)),
         alpha: estrutura ? 0.72 : 1,
         eixos: caixa.eixos,
         vertices: caixa.vertices
@@ -3078,15 +3075,15 @@ td.actions-cell { white-space: nowrap; }
     });
 
     var grupos = [];
-    gruposOriginais.forEach(function (grupo) {
+    gruposOriginais.forEach(function (grupo, indice) {
       if (!grupo || typeof grupo !== 'object') return;
       var caixa = caixaDaGeometria(grupo.geometria);
       if (!caixa) return;
-      grupos.push({ eixos: caixa.eixos, vertices: caixa.vertices });
+      grupos.push({ eixos: caixa.eixos, vertices: caixa.vertices, destacado: !!selecionados['g:' + indice] });
     });
 
     var malhas = [];
-    malhasOriginais.forEach(function (item) {
+    malhasOriginais.forEach(function (item, indice) {
       var decodificada = decodificarMalha(item);
       if (!decodificada || !decodificada.tris) return;
       var nome = String(item.nome || item.material || 'Modelo');
@@ -3094,7 +3091,7 @@ td.actions-cell { white-space: nowrap; }
       malhas.push({
         nome: nome,
         material: material,
-        cor: item.cor || corDaPaletaVisualizador(material),
+        cor: selecionados['m:' + indice] ? '#ffb000' : (item.cor || corDaPaletaVisualizador(material)),
         posicoes: decodificada.posicoes,
         indices: decodificada.indices,
         vertices: decodificada.vertices,
@@ -3289,6 +3286,7 @@ td.actions-cell { white-space: nowrap; }
     }
 
     var estado = {
+      selecionados: {},
       cena: null,
       assinatura: '',
       ultimoModelo: null,
@@ -3486,8 +3484,8 @@ td.actions-cell { white-space: nowrap; }
 
     function montarBufferGruposGl(cena) {
       var entradas = [];
-      var cor = [0.14, 0.36, 0.27, 0.5];
       cena.grupos.forEach(function (grupo) {
+        var cor = grupo.destacado ? [1, 0.65, 0, 1] : [0.14, 0.36, 0.27, 0.5];
         ARESTAS.forEach(function (aresta) {
           entradas.push({ pos: grupo.vertices[aresta[0]], cor: cor });
           entradas.push({ pos: grupo.vertices[aresta[1]], cor: cor });
@@ -3841,7 +3839,7 @@ td.actions-cell { white-space: nowrap; }
 
       if (estado.mostrarGrupos) {
         cena.grupos.forEach(function (grupo) {
-          desenharArestasCaixa(grupo, cam, foco, 'rgba(24, 61, 46, 0.32)', 1.1, [5, 4]);
+          desenharArestasCaixa(grupo, cam, foco, grupo.destacado ? '#ffb000' : 'rgba(24, 61, 46, 0.32)', grupo.destacado ? 2.5 : 1.1, [5, 4]);
         });
       }
 
@@ -4008,7 +4006,7 @@ td.actions-cell { white-space: nowrap; }
       estado.ultimoModelo = modelo;
       estado.assinatura = assinatura;
 
-      var cena = montarCena(dados);
+      var cena = montarCena(dados, estado.selecionados);
       estado.cena = cena;
       atualizarLegenda();
       if (!cena.temGeometria) {
@@ -4044,6 +4042,15 @@ td.actions-cell { white-space: nowrap; }
 
     function definirGruposVisiveis(visivel) {
       estado.mostrarGrupos = !!visivel;
+      desenhar();
+    }
+
+    function destacar(itens) {
+      estado.selecionados = {};
+      (itens || []).forEach(function (id) { estado.selecionados[id] = true; });
+      if (!estado.ultimoModelo) return;
+      estado.cena = montarCena(estado.ultimoModelo, estado.selecionados);
+      if (gl && estado.cena.temGeometria) prepararGeometriaGl();
       desenhar();
     }
 
@@ -4210,6 +4217,7 @@ td.actions-cell { white-space: nowrap; }
 
     return {
       setModel: definirModelo,
+      highlight: destacar,
       reset: resetar,
       setShowGroups: definirGruposVisiveis,
       setMode: definirModo,
@@ -4249,6 +4257,7 @@ td.actions-cell { white-space: nowrap; }
     catalogo: [],
     pecas: [],
     biblioteca: [],
+    apresentacao: {},
     regras: Object.assign({}, REGRAS_PADRAO),
     modelo: modeloVazio(),
     selecao: selecaoVazia(),
@@ -4381,12 +4390,12 @@ td.actions-cell { white-space: nowrap; }
     renderPecas();
     renderBiblioteca();
     renderMaterialSelect();
-    renderCorte();
+    renderItensModelo();
     renderMateriais();
     renderOrcamento();
     renderParametros();
     renderLab();
-    $('#versao').textContent = 'v' + (state.versao || '0.7.0');
+    $('#versao').textContent = 'v' + (state.versao || '0.8.0');
   }
 
   function assinaturaModelo(m) {
@@ -4731,7 +4740,7 @@ td.actions-cell { white-space: nowrap; }
         '<td>' + esc(item.nome) + '</td>' +
         '<td><span class="pill">' + esc(item.tipo || 'Chapa') + '</span></td>' +
         '<td class="num">' + fmtNum(item.espessura, 1) + ' mm</td>' +
-        '<td class="num">' + fmtMoney(item.preco_m2) + '/m²</td>' +
+        '<td><input aria-label="Preço por metro quadrado" type="number" min="0" step="0.01" data-catalogo-preco="' + esc(item.id) + '" value="' + (Number(item.preco_m2) || 0) + '"></td>' +
         '<td class="num">' + fmtMoney(item.preco_unitario) + '</td>' +
         '<td class="num">' + fmtNum(item.densidade_kg_m3, 0) + ' kg/m³</td>' +
         '<td class="actions-cell"><button class="btn secondary" type="button" data-remove-catalogo="' + esc(item.id) + '">Remover</button></td>' +
@@ -4798,88 +4807,77 @@ td.actions-cell { white-space: nowrap; }
     if (atual) select.value = atual;
   }
 
-  function renderCorte() {
-    var d = state.derivados || {};
-    if (d.erro) {
-      $('#corte-metricas').innerHTML = '';
-      $('#corte-tabela').innerHTML = '<div class="notice">' + esc(d.erro) + '</div>';
-      return;
-    }
-    var c = d.corte || { linhas: [], totais: {} };
-    var t = c.totais || {};
-    $('#corte-metricas').innerHTML = cards([
-      ['Linhas de corte', String(t.linhas || 0), 'medidas agrupadas'],
-      ['Peças', String(t.quantidade || 0), 'unidades'],
-      ['Área', fmtNum(t.area_m2, 3) + ' m²', 'sem perda'],
-      ['Fita', fmtNum(t.fita_m, 2) + ' m', 'perímetro selecionado'],
-      ['Peso', fmtNum(t.peso_kg, 2) + ' kg', 'estimado']
-    ]);
-    var linhas = (c.linhas || []).map(function (l) {
-      return '<tr>' +
-        '<td>' + esc(l.material_nome) + '</td>' +
-        '<td class="num">' + fmtNum(l.espessura, 1) + '</td>' +
-        '<td class="num">' + fmtNum(l.comprimento, 1) + '</td>' +
-        '<td class="num">' + fmtNum(l.largura, 1) + '</td>' +
-        '<td class="num">' + l.quantidade + '</td>' +
-        '<td class="num">' + fmtNum(l.area_m2, 3) + '</td>' +
-        '<td class="num">' + fmtNum(l.fita_m, 2) + '</td>' +
-        '<td class="num">' + fmtNum(l.peso_kg, 2) + '</td>' +
-        '<td>' + esc((l.pecas || []).join(', ')) + '</td>' +
-        '</tr>';
+  function chaveApresentacao(peca, indice) {
+    var m = state.modelo || {};
+    return JSON.stringify([m.arquivo_original || m.arquivo || m.nome, peca.id, indice]);
+  }
+
+  function nomeExibido(peca, indice) {
+    var a = state.apresentacao[chaveApresentacao(peca, indice)] || {};
+    return { nome: a.nome || peca.nome || ('Peça ' + (indice + 1)), material: a.material || peca.material || 'Sem material' };
+  }
+
+  function grupoNome(id) {
+    var g = (state.modelo.grupos || []).find(function (item) { return item.id === id; });
+    return g ? g.nome : 'Raiz do modelo';
+  }
+
+  function completarCatalogoModelo() {
+    var mudou = false;
+    (state.modelo.pecas || []).forEach(function (p) {
+      if (!p.material || materialIdPorNome(p.material)) return;
+      state.catalogo.push({ id: 'modelo-' + Date.now() + '-' + state.catalogo.length,
+        nome: p.material, tipo: 'Chapa', espessura: p.espessura, preco_m2: 0,
+        unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 });
+      mudou = true;
     });
-    $('#corte-tabela').innerHTML = tabela(['Material', 'Esp. (mm)', 'Comp. (mm)', 'Larg. (mm)', 'Qtd.', 'Área (m²)', 'Fita (m)', 'Peso (kg)', 'Peças'], linhas);
+    (state.modelo.malhas || []).forEach(function (malha) {
+      if (!malha.material || materialIdPorNome(malha.material)) return;
+      state.catalogo.push({ id: 'malha-' + Date.now() + '-' + state.catalogo.length,
+        nome: malha.material, tipo: 'Material', espessura: 0, preco_m2: 0,
+        unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 0 });
+      mudou = true;
+    });
+    return mudou;
   }
 
   function renderMateriais() {
-    var d = state.derivados || {};
-    if (d.erro) {
-      $('#materiais-metricas').innerHTML = '';
-      $('#materiais-tabela').innerHTML = '<div class="notice">' + esc(d.erro) + '</div>';
-      $('#materiais-custos').innerHTML = '';
-      return;
-    }
-    var m = d.materiais || { linhas: [], totais: {}, parametros: {} };
-    var t = m.totais || {};
-    var p = m.parametros || {};
-    $('#materiais-metricas').innerHTML = cards([
-      ['Materiais', String((m.linhas || []).length), 'linhas de compra'],
-      ['Área', fmtNum(t.area_m2, 3) + ' m²', 'com perda: ' + fmtNum(t.area_com_perda_m2, 3) + ' m²'],
-      ['Custo do material', fmtMoney(t.material), 'preços do catálogo'],
-      ['Fita', fmtNum(t.fita_m, 2) + ' m', fmtMoney(t.fita)],
-      ['Total', fmtMoney(t.total), 'com mão de obra e margem'],
-      ['Peso', fmtNum(t.peso_kg, 2) + ' kg', 'estimado']
-    ]);
-
-    var linhas = (m.linhas || []).map(function (l) {
-      return '<tr>' +
-        '<td>' + esc(l.material_nome) + '</td>' +
-        '<td class="num">' + fmtNum(l.espessura, 1) + '</td>' +
-        '<td class="num">' + l.quantidade + '</td>' +
-        '<td class="num">' + fmtNum(l.area_m2, 3) + '</td>' +
-        '<td class="num">' + fmtNum(l.area_com_perda_m2, 3) + '</td>' +
-        '<td class="num">' + fmtMoney(l.preco_m2) + '/m²</td>' +
-        '<td class="num">' + fmtMoney(l.custo_material) + '</td>' +
-        '<td class="num">' + fmtNum(l.fita_m, 2) + '</td>' +
-        '<td class="num">' + fmtNum(l.peso_kg, 2) + '</td>' +
-        '<td>' + esc((l.pecas || []).join(', ')) + '</td>' +
-        '</tr>';
+    var linhas = (state.modelo.pecas || []).map(function (p, i) {
+      var n = nomeExibido(p, i);
+      return '<tr><td><input aria-label="Nome da peça" data-apresentacao-nome="' + i + '" value="' + esc(n.nome) + '"></td>' +
+        '<td>' + esc(grupoNome(p.pai_id)) + '</td>' +
+        '<td><input aria-label="Material de exibição" list="materiais-opcoes" data-apresentacao-material="' + i + '" value="' + esc(n.material) + '"></td>' +
+        '<td>' + fmtNum(p.espessura, 1) + ' mm</td><td>1</td><td>' +
+        [p.comprimento, p.largura, p.espessura].map(function (v) { return fmtNum(v, 1); }).join(' × ') + ' mm</td></tr>';
     });
-    $('#materiais-tabela').innerHTML = tabela(
-      ['Material', 'Esp. (mm)', 'Qtd.', 'Área (m²)', 'Área c/ perda (m²)', 'Preço/m²', 'Custo', 'Fita (m)', 'Peso (kg)', 'Peças'],
-      linhas
-    );
+    $('#materiais-tabela').innerHTML = '<datalist id="materiais-opcoes">' + (state.catalogo || []).map(function (c) {
+      return '<option value="' + esc(c.nome) + '"></option>';
+    }).join('') + '</datalist>' + tabela(['Componente', 'Grupo', 'Material de exibição', 'Espessura', 'Qtd.', 'Dimensões'], linhas);
+  }
 
-    var custos = [
-      ['Material', 'Custo direto dos materiais', fmtMoney(t.material)],
-      ['Perda de chapa', fmtNum(p.perda_pct, 1) + '% sobre o material', fmtMoney(t.perda)],
-      ['Fita de borda', fmtNum(t.fita_m, 2) + ' m × ' + fmtMoney(p.fita_m) + '/m', fmtMoney(t.fita)],
-      ['Ferragens', 'Valor informado', fmtMoney(t.ferragens)],
-      ['Mão de obra', fmtNum(p.mao_de_obra_pct, 1) + '% sobre o subtotal', fmtMoney(t.mao_de_obra)],
-      ['Margem', fmtNum(p.margem_pct, 1) + '% sobre custo + mão de obra', fmtMoney(t.margem)],
-      ['Total', 'Estimativa local', '<strong>' + fmtMoney(t.total) + '</strong>']
-    ];
-    $('#materiais-custos').innerHTML = tabela(['Item', 'Detalhe', 'Valor'], custos.map(function (linha) {
-      return '<tr><td>' + esc(linha[0]) + '</td><td>' + esc(linha[1]) + '</td><td class="num">' + linha[2] + '</td></tr>';
+  function renderItensModelo() {
+    var m = state.modelo || {};
+    var linhas = [];
+    function dimensoes(valores) {
+      return Array.isArray(valores) ? valores.map(function (v) { return fmtNum(v, 1); }).join(' × ') + ' mm' : '—';
+    }
+    (m.grupos || []).forEach(function (g, i) {
+      linhas.push('<tr><td><button type="button" class="btn secondary" data-highlight-group="' + esc(g.id) + '">' + esc(g.nome || ('Grupo ' + (i + 1))) + '</button></td><td>' + esc(grupoNome(g.pai_id)) + '</td><td>' + esc(g.material || '—') + '</td><td>' + dimensoes(g.envelope) + '</td><td>1</td></tr>');
+    });
+    (m.pecas || []).forEach(function (p, i) {
+      var n = nomeExibido(p, i);
+      linhas.push('<tr><td><button type="button" class="btn secondary" data-highlight-part="' + i + '">' + esc(n.nome) + '</button></td><td>' + esc(grupoNome(p.pai_id)) + '</td><td>' + esc(n.material) + '</td><td>' +
+        [p.comprimento, p.largura, p.espessura].map(function (v) { return fmtNum(v, 1); }).join(' × ') + ' mm</td><td>1</td></tr>');
+    });
+    (m.malhas || []).forEach(function (mesh, i) {
+      var tamanho = mesh.min && mesh.max ? mesh.max.map(function (v, eixo) { return v - mesh.min[eixo]; }) : null;
+      linhas.push('<tr><td><button type="button" class="btn secondary" data-highlight-mesh="' + i + '">' + esc(mesh.nome || ('Malha ' + (i + 1))) + '</button></td><td>Modelo 3D</td><td>' + esc(mesh.material || '—') + '</td><td>' + dimensoes(tamanho) + '</td><td>1</td></tr>');
+    });
+    $('#modelo-itens').innerHTML = tabela(['Item', 'Grupo de origem', 'Material', 'Dimensões / tipo', 'Qtd.'], linhas);
+    $('#modelo-individuais').innerHTML = tabela(['Peça', 'Grupo de origem', 'Material', 'Dimensões', ''], (m.pecas || []).map(function (p, i) {
+      var n = nomeExibido(p, i);
+      return '<tr><td>' + esc(n.nome) + '</td><td>' + esc(grupoNome(p.pai_id)) + '</td><td>' + esc(n.material) + '</td><td>' +
+        [p.comprimento, p.largura, p.espessura].map(function (v) { return fmtNum(v, 1); }).join(' × ') + '</td><td><button class="btn secondary" type="button" data-add-instance="' + i + '">Adicionar</button></td></tr>';
     }));
   }
 
@@ -4897,7 +4895,6 @@ td.actions-cell { white-space: nowrap; }
       ['Fita', fmtMoney(o.fita), fmtNum(o.fita_m, 2) + ' m'],
       ['Mão de obra', fmtMoney(o.mao_de_obra), fmtNum(p.mao_de_obra_pct, 1) + '% do subtotal'],
       ['Margem', fmtMoney(o.margem), fmtNum(p.margem_pct, 1) + '%'],
-      ['Total', fmtMoney(o.total), 'estimativa local'],
       ['Área', fmtNum(o.area_m2, 3) + ' m²', 'com perda: ' + fmtNum(o.area_com_perda_m2, 3) + ' m²']
     ]);
 
@@ -4984,6 +4981,15 @@ td.actions-cell { white-space: nowrap; }
 
   function renderLabResultado() {
     var atual = (state.derivados && state.derivados.orcamento) || {};
+    $('#total-atual').innerHTML = cards([
+      ['Material', fmtMoney(atual.material), 'custo direto'],
+      ['Perda', fmtMoney(atual.perda), 'chapa'],
+      ['Fita', fmtMoney(atual.fita), 'borda'],
+      ['Ferragens', fmtMoney(atual.ferragens), 'valor informado'],
+      ['Mão de obra', fmtMoney(atual.mao_de_obra), 'estimativa'],
+      ['Margem', fmtMoney(atual.margem), 'estimativa'],
+      ['Total atual', fmtMoney(atual.total), 'orçamento salvo']
+    ]);
     var cenario = lab.resultado;
     if (!cenario) {
       $('#lab-metricas').innerHTML = '';
@@ -5346,7 +5352,7 @@ td.actions-cell { white-space: nowrap; }
       exportado_em: textoSimples(bruto.exportado_em),
       nome: textoSimples(bruto.nome) || 'Modelo importado',
       arquivo: textoSimples(nomeArquivo) || textoSimples(bruto.arquivo) || 'modelo.json',
-      arquivo_original: textoSimples(bruto.arquivo),
+      arquivo_original: textoSimples(bruto.arquivo_original) || textoSimples(bruto.arquivo),
       unidades: 'mm',
       unidades_originais: textoSimples(bruto.unidades_originais) || textoSimples(bruto.unidades) || 'mm',
       caixa: caixa,
@@ -5408,6 +5414,7 @@ td.actions-cell { white-space: nowrap; }
       return false;
     }
     state.modelo = modelo;
+    completarCatalogoModelo();
     ui.gruposAbertos = {};
     ui.modeloAssinatura = '';
     var novas = pecasImportadasDoModelo(modelo);
@@ -5438,6 +5445,7 @@ td.actions-cell { white-space: nowrap; }
     state.catalogo = Array.isArray(data.catalogo) ? data.catalogo : [];
     state.pecas = Array.isArray(data.pecas) ? data.pecas : [];
     state.biblioteca = Array.isArray(data.biblioteca) ? data.biblioteca : [];
+    state.apresentacao = data.apresentacao || {};
     state.regras = data.regras && typeof data.regras === 'object' ? data.regras : {};
     if (data.modelo === null) {
       state.modelo = modeloVazio();
@@ -5450,7 +5458,9 @@ td.actions-cell { white-space: nowrap; }
     state.selecao = data.selecao && typeof data.selecao === 'object' ? data.selecao : selecaoVazia();
     state.derivados = data.derivados && typeof data.derivados === 'object' ? data.derivados : state.derivados;
     state.versao = data.versao || state.versao;
+    var catalogoNovo = completarCatalogoModelo();
     renderAll();
+    if (catalogoNovo) persist('Materiais do modelo incluídos no catálogo.');
     if (data.mensagem) notify(data.mensagem);
     if (data.modelo && data.modelo.erro) {
       setStatus('Erro na leitura', 'error');
@@ -5464,7 +5474,7 @@ td.actions-cell { white-space: nowrap; }
   }
 
   function persist(mensagem) {
-    var payload = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras };
+    var payload = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras, apresentacao: state.apresentacao };
     if (state.modelo && state.modelo.formato === 'poam-modelo' && Array.isArray(state.modelo.pecas)) {
       payload.modelo = state.modelo;
     }
@@ -5548,23 +5558,32 @@ td.actions-cell { white-space: nowrap; }
   }
 
   function exportCsv(tipo) {
+    if (tipo === 'materiais') {
+      var linhas = [['Componente', 'Grupo', 'Material', 'Espessura (mm)', 'Quantidade', 'Comprimento (mm)', 'Largura (mm)']];
+      (state.modelo.pecas || []).forEach(function (p, i) {
+        var n = nomeExibido(p, i);
+        linhas.push([n.nome, grupoNome(p.pai_id), n.material, p.espessura, 1, p.comprimento, p.largura]);
+      });
+      var csv = linhas.map(function (linha) {
+        return linha.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';');
+      }).join('\r\n');
+      if (apiCall('export_csv', JSON.stringify({ tipo: 'materiais', conteudo: csv }))) return;
+      baixar('lista-de-materiais.csv', csv);
+      return;
+    }
     if (apiCall('export_csv', JSON.stringify({ tipo: tipo }))) {
       setStatus('Exportando...', 'busy');
       return;
     }
-    var conteudo = tipo === 'corte'
-      ? Calc.csvCorte(state.derivados)
-      : tipo === 'materiais'
-        ? Calc.csvMateriais(state.derivados)
-        : Calc.csvOrcamento(state.derivados);
-    var nome = tipo === 'corte' ? 'lista-de-corte.csv' : tipo === 'materiais' ? 'lista-de-materiais.csv' : 'orcamento.csv';
+    var conteudo = Calc.csvOrcamento(state.derivados);
+    var nome = 'orcamento.csv';
     baixar(nome, conteudo);
     notify('CSV baixado pelo navegador.');
   }
 
   function exportJson() {
     if (apiCall('export_json')) return;
-    var dados = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras };
+    var dados = { catalogo: state.catalogo, pecas: state.pecas, biblioteca: state.biblioteca, regras: state.regras, apresentacao: state.apresentacao };
     if (state.modelo && state.modelo.formato === 'poam-modelo' && Array.isArray(state.modelo.pecas)) {
       dados.modelo = state.modelo;
     }
@@ -5604,8 +5623,12 @@ td.actions-cell { white-space: nowrap; }
   }
 
   function montarPacoteModelo(modelo) {
-    var pecas = (Array.isArray(modelo.pecas) ? modelo.pecas : []).map(function (item) {
-      return copiarCamposModelo(item, CHAVES_PECA_MODELO);
+    var pecas = (Array.isArray(modelo.pecas) ? modelo.pecas : []).map(function (item, i) {
+      var copia = copiarCamposModelo(item, CHAVES_PECA_MODELO);
+      var a = state.apresentacao[chaveApresentacao(item, i)] || {};
+      if (a.nome) copia.nome = a.nome;
+      if (a.material) copia.material = a.material;
+      return copia;
     });
     var grupos = (Array.isArray(modelo.grupos) ? modelo.grupos : []).map(function (item) {
       return copiarCamposModelo(item, CHAVES_GRUPO_MODELO);
@@ -5669,7 +5692,14 @@ td.actions-cell { white-space: nowrap; }
   }
 
   function exportModel() {
-    if (apiCall('export_model_json', JSON.stringify(opcoesLeitura()))) {
+    var opcoes = opcoesLeitura();
+    opcoes.arquivo_apresentacao = state.modelo.arquivo || '';
+    opcoes.apresentacao = {};
+    (state.modelo.pecas || []).forEach(function (p, i) {
+      var a = state.apresentacao[chaveApresentacao(p, i)];
+      if (a) opcoes.apresentacao[p.id] = a;
+    });
+    if (apiCall('export_model_json', JSON.stringify(opcoes))) {
       setStatus('Exportando modelo...', 'busy');
       return;
     }
@@ -5764,6 +5794,99 @@ td.actions-cell { white-space: nowrap; }
   function init() {
     iniciarViewer();
 
+    $('#catalogo-tabela').addEventListener('change', function (e) {
+      var id = e.target.getAttribute('data-catalogo-preco');
+      if (id === null) return;
+      var item = state.catalogo.find(function (c) { return String(c.id) === id; });
+      if (!item || !e.target.checkValidity()) return;
+      item.preco_m2 = Math.max(0, Number(e.target.value) || 0);
+      persist('Preço atualizado.');
+    });
+
+    $('#form-catalogo-externo').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var texto = this.elements.dados.value.trim(), itens;
+      try {
+        itens = texto[0] === '[' || texto[0] === '{' ? JSON.parse(texto) : texto.split(/\r?\n/).map(function (nome) { return { nome: nome }; });
+        if (!Array.isArray(itens)) itens = [itens];
+        if (itens.some(function (item) { return !item || typeof item.nome !== 'string'; })) throw new Error();
+      } catch (_) { notify('Informe nomes por linha ou um JSON com campo nome.'); return; }
+      var total = 0;
+      itens.forEach(function (item) {
+        var nome = item.nome.trim();
+        if (!nome || materialIdPorNome(nome)) return;
+        state.catalogo.push({ id: 'externo-' + Date.now() + '-' + total, nome: nome, tipo: 'Chapa',
+          espessura: Math.max(0, Number(item.espessura) || 0), preco_m2: Math.max(0, Number(item.preco_m2) || 0),
+          unidade: 'm2', preco_unitario: 0, densidade_kg_m3: 700 });
+        total += 1;
+      });
+      this.reset();
+      persist(total + ' material(is) adicionado(s).');
+    });
+
+    $('#viewer-details').addEventListener('toggle', function () {
+      if (this.open && viewer) viewer.redraw();
+    });
+    $('#modelo-itens').addEventListener('click', function (e) {
+      var alvo = e.target.closest('button');
+      if (!alvo) return;
+      var m = state.modelo;
+      var grupo = alvo.getAttribute('data-highlight-group');
+      var parte = alvo.getAttribute('data-highlight-part');
+      var malha = alvo.getAttribute('data-highlight-mesh');
+      var ids = [], nome = '';
+      if (grupo !== null) {
+        ui.mostrarGrupos = true;
+        if (viewer) viewer.setShowGroups(true);
+        atualizarBotaoGrupos();
+        var descendentes = {};
+        descendentes[grupo] = true;
+        var mudou = true;
+        while (mudou) {
+          mudou = false;
+          (m.grupos || []).forEach(function (g) {
+            if (descendentes[g.pai_id] && !descendentes[g.id]) { descendentes[g.id] = true; mudou = true; }
+          });
+        }
+        (m.grupos || []).forEach(function (g, i) {
+          if (descendentes[g.id]) ids.push('g:' + i);
+          if (g.id === grupo) nome = g.nome;
+        });
+        (m.pecas || []).forEach(function (p, i) { if (descendentes[p.pai_id]) ids.push('p:' + i); });
+      } else if (parte !== null) {
+        ids.push('p:' + parte); nome = nomeExibido(m.pecas[Number(parte)], Number(parte)).nome;
+      } else if (malha !== null) {
+        ids.push('m:' + malha); nome = m.malhas[Number(malha)].nome || ('Malha ' + (Number(malha) + 1));
+      } else return;
+      $('#viewer-selecao-status').textContent = 'Selecionado: ' + nome;
+      $('#viewer-details').open = true;
+      if (viewer) { viewer.redraw(); viewer.highlight(ids); }
+    });
+    $('#materiais-tabela').addEventListener('change', function (e) {
+      var nome = e.target.getAttribute('data-apresentacao-nome');
+      var material = e.target.getAttribute('data-apresentacao-material');
+      var indice = Number(nome !== null ? nome : material);
+      if (nome === null && material === null) return;
+      var p = state.modelo.pecas[indice];
+      var chave = chaveApresentacao(p, indice);
+      var dados = state.apresentacao[chave] || {};
+      dados[nome !== null ? 'nome' : 'material'] = e.target.value.trim();
+      state.apresentacao[chave] = dados;
+      persist('Nome de exibição salvo.');
+    });
+    $('#modelo-individuais').addEventListener('click', function (e) {
+      var alvo = e.target.closest('[data-add-instance]');
+      if (!alvo) return;
+      var i = Number(alvo.getAttribute('data-add-instance'));
+      var p = state.modelo.pecas[i], n = nomeExibido(p, i);
+      if (p.tipo === 'estrutura') { notify('Estruturas não são placas de orçamento.'); return; }
+      state.pecas.push({ id: 'peca-' + Date.now() + '-' + state.pecas.length, nome: n.nome,
+        material_id: materialIdPorNome(p.material), material_nome: p.material, comprimento: p.comprimento,
+        largura: p.largura, espessura: p.espessura, quantidade: 1, fita_modo: '4', origem: 'SketchUp',
+        observacao: grupoNome(p.pai_id) });
+      persist('Instância adicionada.');
+    });
+
     $$('#tabs button').forEach(function (botao) {
       botao.addEventListener('click', function () {
         $$('#tabs button').forEach(function (b) {
@@ -5825,7 +5948,6 @@ td.actions-cell { white-space: nowrap; }
     $('#btn-add-model-2').addEventListener('click', addModelParts);
     $('#btn-scan-selection').addEventListener('click', scanSelection);
     $('#btn-add-selection').addEventListener('click', addSelectionParts);
-    $('#btn-export-corte').addEventListener('click', function () { exportCsv('corte'); });
     $('#btn-export-materiais').addEventListener('click', function () { exportCsv('materiais'); });
     $('#btn-export-orcamento').addEventListener('click', function () { exportCsv('orcamento'); });
     $('#btn-export-json').addEventListener('click', exportJson);
