@@ -12,7 +12,7 @@ Este manual explica como instalar, operar e interpretar os resultados do plugin 
 
 O guia está organizado em três partes:
 
-1. **Plugin no SketchUp** — instalação, leitura do modelo, verificação da seleção, catálogo, peças, biblioteca, listas, orçamento e laboratório.
+1. **Plugin no SketchUp** — instalação, leitura do modelo, verificação da seleção, catálogo, peças, biblioteca, lista de materiais, orçamento e simulação de custos.
 2. **Ferramenta web** — uso no navegador, importação direta de modelos 3D, visualizador 3D, persistência local e backup.
 3. **Referência** — contrato do arquivo `poam-modelo`, perguntas frequentes, solução de problemas e limitações.
 
@@ -34,12 +34,11 @@ O plugin para SketchUp lê grupos e componentes do modelo aberto **sem alterar a
 1. **Importar** — leitura do modelo, árvore de grupos/componentes, visualização 3D, verificação da seleção, importação de placas para a lista e exportação do modelo em JSON.
 2. **Catálogo** — cadastro de chapas, ferragens e materiais com preço e densidade.
 3. **Peças** — lista editável, instâncias do modelo e biblioteca local.
-
 4. **Lista de materiais** — componentes individuais do modelo e nomes de exibição editáveis.
 5. **Orçamento** — custos por material e parâmetros financeiros.
 6. **Simulação & Total** — total atual e simulação sem alterar os dados salvos.
 
-A **ferramenta web** fica em `web/` no site do projeto e funciona inteiramente no navegador, sem servidor de aplicação. Ela reúne as mesmas ferramentas de catálogo, peças, biblioteca, listas, orçamento e laboratório, abre na aba **Importar**, importa o pacote JSON exportado pelo plugin (`poam-modelo` v1) e também importa diretamente arquivos 3D (`.skp`, `.dxf`, `.obj`, `.stl`, `.gltf` e `.glb`) para visualização no visualizador 3D.
+A **ferramenta web** fica em `web/` no site do projeto e funciona inteiramente no navegador, sem servidor de aplicação. Ela reúne as mesmas ferramentas de catálogo, peças, biblioteca, lista de materiais, orçamento e simulação de custos, abre na aba **Importar**, importa o pacote JSON exportado pelo plugin (`poam-modelo` v1) e também importa diretamente arquivos 3D (`.skp`, `.dxf`, `.obj`, `.stl`, `.gltf` e `.glb`) para visualização no visualizador 3D.
 
 | Recurso | Plugin no SketchUp | Ferramenta web |
 | --- | --- | --- |
@@ -48,7 +47,7 @@ A **ferramenta web** fica em `web/` no site do projeto e funciona inteiramente n
 | Importa `poam-modelo` v1 e preenche Peças | Exporta | Sim |
 | Importa `.skp`, `.dxf`, `.obj`, `.stl`, `.gltf`, `.glb` | Não | Sim, para visualização 3D |
 | Visualizador 3D | Sim (WebGL, fallback Canvas 2D) | Sim (WebGL, fallback Canvas 2D) |
-| Catálogo, peças, biblioteca, listas, orçamento e laboratório | Sim | Sim |
+| Catálogo, peças, biblioteca, lista de materiais, orçamento e simulação de custos | Sim | Sim |
 | Persistência | Preferências locais do SketchUp | `localStorage` do navegador |
 | Backup JSON dos dados | Sim | Sim |
 | Exportação CSV | Sim | Sim (baixada pelo navegador) |
@@ -157,14 +156,14 @@ Após a leitura, os cartões mostram:
 
 O cartão **Peças encontradas** tem duas visões, alternáveis no seletor **Grupos / Lista**:
 
-- **Grupos** — árvore expansível com grupos e componentes (nome, tipo, envelope em milímetros, material, tag e filhos). Clique no nome de um grupo para abrir ou fechar; use **Expandir tudo** e **Recolher tudo** para controlar a árvore.
-- **Lista** — tabela plana com todos os itens lidos, incluindo as placas, com medidas em milímetros, material, tag e situação.
+- **Grupos** — árvore expansível com grupos e componentes (nome, tipo, envelope em milímetros, material, tag e filhos). Clique no nome de um grupo para abrir ou fechar e destacá-lo no visualizador 3D; clique em uma peça para destacá-la. Use **Expandir tudo** e **Recolher tudo** para controlar a árvore.
+- **Lista** — tabela plana com todos os itens lidos, incluindo as placas, com medidas em milímetros, material, tag e situação; clique em uma peça para destacá-la no visualizador 3D.
 
 O botão **Importar placas para a lista** leva as placas identificadas para a aba **Peças**, substituindo apenas as peças de origem SketchUp e preservando as peças manuais.
 
 ### 4.4 Visualização 3D
 
-O cartão **Visualização 3D** exibe o modelo em milímetros, usando WebGL quando disponível e Canvas 2D como alternativa automática.
+O cartão **Visualização 3D**, recolhido por padrão, exibe o modelo em milímetros ao ser aberto, usando WebGL quando disponível e Canvas 2D como alternativa automática.
 
 **Controles:**
 
@@ -225,13 +224,13 @@ A aba **Catálogo** cadastra os materiais usados nos cálculos. Para adicionar u
 | Preço por m² (R$) | Preço do metro quadrado, usado no custo das chapas. |
 | Unidade | `m²`, `m` ou `un`, conforme o tipo de item. |
 | Preço unitário (R$) | Preço por unidade/metro para itens que não usam m². |
-| Densidade (kg/m³) | Densidade do material, usada no peso estimado da lista de corte (ex.: 700 kg/m³ para MDF). |
+| Densidade (kg/m³) | Densidade do material, usada no peso estimado das peças e da lista de materiais (ex.: 700 kg/m³ para MDF). |
 
 Os itens cadastrados aparecem na tabela abaixo do formulário e podem ser editados ou removidos. O preço de cada material do catálogo é usado no orçamento; o campo **Preço base (R$/m²) sem catálogo** (na aba **Orçamento**) serve apenas como fallback para peças sem material de catálogo.
 
 ## 7. Aba Peças
 
-A aba **Peças** reúne a lista de peças para corte e a biblioteca local.
+A aba **Peças** reúne a lista de peças e a biblioteca local.
 
 ### 7.1 Lista de peças
 
@@ -239,7 +238,7 @@ As peças podem ter duas origens: **SketchUp** (importadas do modelo) ou **Manua
 
 - **Nome** — identificação da peça (ex.: `Lateral esquerda`).
 - **Material** — item do catálogo.
-- **Comprimento (mm)** e **Largura (mm)** — formam o plano de corte. O comprimento é o maior lado do plano.
+- **Comprimento (mm)** e **Largura (mm)** — formam a face da placa. O comprimento é o maior lado da face.
 - **Espessura (mm)** — lado menor da placa.
 - **Quantidade** — número de peças iguais.
 - **Fita de borda** — `4 lados`, `2 lados (comprimento)`, `2 lados (largura)`, `1 lado (comprimento)`, `1 lado (largura)` ou `Sem fita`.
@@ -322,7 +321,7 @@ Todos os arquivos 3D são convertidos para **milímetros com eixo Z para cima**.
 
 ### 13.3 Após a importação
 
-- O visualizador 3D exibe o modelo; use **Sólido / Aramado**, órbita, zoom, pan, **Ocultar grupos** e **Recentralizar**.
+- Abra o cartão **Visualização 3D** para exibir o modelo; use **Sólido / Aramado**, órbita, zoom, pan, **Ocultar grupos** e **Recentralizar**.
 - O cartão de métricas mostra **Geometria 3D**: quantidade de triângulos e, abaixo, malhas e linhas.
 - Em modelos só de malhas/linhas, a árvore de grupos é substituída por uma tabela com malha, material, triângulos e dimensões (mm) e pelas orientações de uso.
 - Com `poam-modelo` exportado pelo plugin, a aba **Peças** é preenchida automaticamente (substituindo apenas peças de origem SketchUp).
